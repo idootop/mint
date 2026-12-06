@@ -241,7 +241,9 @@ remote_push() {
 # 批量删除；列表文件每行一个 key
 remote_purge() {
   local list="$1" key out
+  local total done=0 failed=0
   local args=(rm -f "${COS_ARGS[@]}" --log-path "$TMP_DIR")
+  total="$(wc -l <"$list" | tr -d ' ')"
 
   # 快路径：一次删完。日志先落文件，避免上百行 "Start Delete object ..." 刷屏
   if tr '\n' '\0' <"$list" |
@@ -249,23 +251,32 @@ remote_purge() {
     return 0
   fi
 
-  # 慢路径：逐条重试，跳过已经不存在的 key，其余错误报出来
-  warn '批量删除失败，改为逐条清理（已不存在的会跳过）…'
-  local failed=0
+  # 慢路径：逐条重试，跳过已经不存在的 key，其余错误报出来。
+  warn "批量删除失败，改为逐条清理（共 ${total} 个，不存在的会跳过）…"
   while IFS= read -r key; do
     [ -n "$key" ] || continue
-    out="$(coscli "${args[@]}" "cos://$BUCKET/$key" 2>&1)" && continue
+    done=$((done + 1))
+    # 先打印再删：某一条卡住时，日志里能看出卡在哪个 key
+    printf '  ↓ [%d/%d] %s\n' "$done" "$total" "$key"
+    if out="$(coscli "${args[@]}" "cos://$BUCKET/$key" 2>&1)"; then
+      continue
+    fi
     case "$out" in
-      *'not found'*) ;;
+      *'not found'*)
+        printf '      - 已经不在远端，跳过\n'
+        ;;
       *)
-        printf '  ✗ 删除 %s 失败：%s\n' "$key" "$out" >&2
-        failed=1
+        printf '      ✗ 删除 %s 失败：%s\n' "$key" "$out" >&2
+        failed=$((failed + 1))
         ;;
     esac
   done <"$list"
 
-  [ "$failed" -eq 0 ] || warn '有旧文件删除失败，远端清单保持不变（修好后重跑会继续清理）'
-  return "$failed"
+  if [ "$failed" -gt 0 ]; then
+    warn "有 ${failed} 个旧文件删除失败，远端清单保持不变（修好后重跑会继续清理）"
+    return 1
+  fi
+  return 0
 }
 
 # shellcheck source=incremental.sh
