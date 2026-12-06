@@ -16,7 +16,7 @@ export default function Page() {
     <AnnualSummary
       items={[
         {
-          name: 'PART 1 #动荡',
+          name: '请回答 2025（动荡）',
           path: '/posts/2025/year-end-review',
           cover: cover.src,
         },

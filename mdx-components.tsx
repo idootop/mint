@@ -11,6 +11,7 @@ import { WrappedImage } from '@/components/Image/WrappedImage';
 import { LinkExternal } from '@/components/MDX/LinkExternal';
 import { AutoPlayVideo } from '@/components/Video/AutoPlayVideo';
 import { BaseVideo } from '@/components/Video/BaseVideo';
+import { BilibiliVideo } from '@/components/Video/BilibiliVideo';
 import { LazyVideo } from '@/components/Video/LazyVideo';
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
@@ -26,6 +27,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
     TableImage,
     BannerImage,
     WrappedImage,
+    BilibiliVideo,
     a: LinkExternal,
     img: BaseImage,
     pre: CodeCard,

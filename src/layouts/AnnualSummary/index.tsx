@@ -39,7 +39,7 @@ const Item = (props: {
 }) => {
   const { path, cover, name, background, idx } = props;
   return (
-    <Link href={path}>
+    <Link href={path} target="_blank">
       <Column
         background={background}
         className={[styles.item, idx === 0 ? styles.itemFirst : undefined]}
