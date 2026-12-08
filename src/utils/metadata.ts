@@ -3,8 +3,8 @@ import { processImage } from './image';
 export const kSiteMetadata = {
   home: 'https://del.wang',
   title: 'Del Wang',
-  description: 'The best way to predict the future is to create it.',
-  image: '/public/cover.png',
+  description: 'Where the heart leads, the way follows.',
+  image: '/public/cover.webp',
 };
 
 export async function getOGMetadata(props?: {
