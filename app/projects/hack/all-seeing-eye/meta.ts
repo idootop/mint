@@ -9,5 +9,5 @@ export const metadata = {
   description:
     'Arbitrary File Read Vulnerability in Chrome Versions Prior to 116',
   cover: cover.src,
-  pinned: true,
+  pinned: false,
 };

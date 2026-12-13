@@ -7,5 +7,5 @@ export const metadata = {
   createAt: '2025-04',
   description: '让小爱音箱「听见你的声音」，解锁无限可能',
   cover: cover.src,
-  pinned: true,
+  pinned: false,
 };

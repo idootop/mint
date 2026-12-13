@@ -8,5 +8,5 @@ export const metadata = {
   createAt: '2026-10',
   description: 'A notes & todos app that lives on your home screen. ',
   cover: cover.src,
-  pinned: true,
+  pinned: false,
 };
