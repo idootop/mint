@@ -116,22 +116,9 @@ export const getProjectsGroupedByCategory = async () => {
 
 let kProjectsPinned: Project[];
 export const getProjectsPinned = async () => {
-  const pinned = (await getProjects()).pinned;
-  const middleStart = pinned.findIndex((e) => !e.pinnedIndex);
-  const middleEnd = pinned.findLastIndex((e) => !e.pinnedIndex);
-  if (middleStart === middleEnd) {
-    kProjectsPinned = pinned;
-  } else {
-    // sort middle project by category
-    const tops = pinned.slice(0, middleStart);
-    const middles = pinned.slice(middleStart, middleEnd + 1);
-    const middlesGroupedByCategory = groupProjectsByCategory(middles).reduce(
-      (pre, v) => [...pre, ...v.projects],
-      [] as Project[],
-    );
-    const bottoms = pinned.slice(middleEnd + 1);
-    kProjectsPinned = [...tops, ...middlesGroupedByCategory, ...bottoms];
-  }
+  // 默认按时间排序（由 getPages 的 sort 完成），
+  // 通过 pinnedIndex 可手动调整自定义顺序（正数置前、负数置后）
+  kProjectsPinned = (await getProjects()).pinned;
   return kProjectsPinned;
 };
 

@@ -17,18 +17,17 @@ export interface PageMetadata {
    */
   hidden?: boolean;
   /**
-   * 排序
-   *
-   * +1 ~ +N：置顶排序（从前往后：+1，+2，+3...）
-   *
-   * -1 ~ -N：置底排序（从前往后：-1，-2，-3...）
+   * 完整列表（all）排序：正数置前，负数置底（如 1、2、-1、-2）
    */
-  index?: string;
+  index?: number;
   /**
    * 是否置顶（精选）
    */
   pinned?: boolean;
-  pinnedIndex?: string;
+  /**
+   * 精选列表（pinned）排序：仅 pinned 页面生效，正数置前，负数置底（如 1、2、-1、-2）
+   */
+  pinnedIndex?: number;
   createAt?: string;
   updateAt?: string;
 }
@@ -61,7 +60,7 @@ const _getPages = <T extends PageMetadata>(
       page = buildMetadata(page); // metadata 预处理
     }
     if (page.index) {
-      if (page.index.startsWith('-')) {
+      if (page.index < 0) {
         sortedPages.all.bottom.push(page);
       } else {
         sortedPages.all.top.push(page);
@@ -71,7 +70,7 @@ const _getPages = <T extends PageMetadata>(
     }
     if (page.pinned) {
       if (page.pinnedIndex) {
-        if (page.pinnedIndex.startsWith('-')) {
+        if (page.pinnedIndex < 0) {
           sortedPages.pinned.bottom.push(page);
         } else {
           sortedPages.pinned.top.push(page);
@@ -85,25 +84,15 @@ const _getPages = <T extends PageMetadata>(
     sortedPages.all.middle = sortedPages.all.middle.sort(sort);
     sortedPages.pinned.middle = sortedPages.pinned.middle.sort(sort);
   }
-  sortedPages.all.top = sortedPages.all.top.sort(
-    (a, b) =>
-      parseFloat(a.index!.replace('+', '')) -
-      parseFloat(b.index!.replace('+', '')),
-  );
+  sortedPages.all.top = sortedPages.all.top.sort((a, b) => a.index! - b.index!);
   sortedPages.pinned.top = sortedPages.pinned.top.sort(
-    (a, b) =>
-      parseFloat(a.pinnedIndex!.replace('+', '')) -
-      parseFloat(b.pinnedIndex!.replace('+', '')),
+    (a, b) => a.pinnedIndex! - b.pinnedIndex!,
   );
   sortedPages.all.bottom = sortedPages.all.bottom.sort(
-    (a, b) =>
-      parseFloat(a.index!.replace('-', '')) -
-      parseFloat(b.index!.replace('-', '')),
+    (a, b) => b.index! - a.index!,
   );
   sortedPages.pinned.bottom = sortedPages.pinned.bottom.sort(
-    (a, b) =>
-      parseFloat(a.pinnedIndex!.replace('-', '')) -
-      parseFloat(b.pinnedIndex!.replace('-', '')),
+    (a, b) => b.pinnedIndex! - a.pinnedIndex!,
   );
 
   return {

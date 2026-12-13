@@ -8,5 +8,5 @@ export const metadata = {
   createAt: '2022-04',
   description: '当 Flappy Bird 遇上 AI，交叉变异，基因突变……',
   cover: cover.src,
-  pinned: true,
+  pinned: false,
 };
