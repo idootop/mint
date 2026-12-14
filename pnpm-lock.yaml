@@ -187,7 +187,7 @@ importers:
     dependencies:
       next:
         specifier: ^16.5.1
-        version: 16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -214,8 +214,8 @@ importers:
         specifier: ^2.0.14
         version: 2.0.14
       '@types/node':
-        specifier: ^26.6.11
-        version: 26.6.11
+        specifier: ^26.6.12
+        version: 26.6.12
       '@types/react':
         specifier: ^19.3.3
         version: 19.3.3
@@ -227,7 +227,7 @@ importers:
         version: 2.3.2
       next-file-loader:
         specifier: ^2.0.0
-        version: 2.0.0(next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 2.0.0(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       rehype-prism-plus:
         specifier: ^2.0.2
         version: 2.0.2
@@ -236,7 +236,7 @@ importers:
         version: 4.0.1
       sharp:
         specifier: ^0.35.6
-        version: 0.35.6(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.12)
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -815,8 +815,8 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/prismjs@1.26.6':
     resolution: {integrity: sha512-vqlvI7qlMvcCBbVe0AKAb4f97//Hy0EBTaiW8AalRnG/xAN5zOiWWyrNqNXeq8+KAuvRewjCVY1+IPxk4RdNYw==}
@@ -1947,7 +1947,7 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
 
@@ -2740,11 +2740,11 @@ snapshots:
 
   nanoid@3.3.19: {}
 
-  next-file-loader@2.0.0(next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)):
+  next-file-loader@2.0.0(next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)):
     optionalDependencies:
-      next: 16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
-  next@16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.5.1(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.5.1
       '@next/safe-image-optimization': 0.0.5
@@ -2764,7 +2764,7 @@ snapshots:
       '@next/swc-linux-x64-musl': 16.5.1
       '@next/swc-win32-arm64-msvc': 16.5.1
       '@next/swc-win32-x64-msvc': 16.5.1
-      sharp: 0.35.6(@types/node@26.6.11)
+      sharp: 0.35.6(@types/node@26.6.12)
     transitivePeerDependencies:
       - '@babel/core'
       - '@next/safe-image-optimization-wasm32'
@@ -2908,7 +2908,7 @@ snapshots:
 
   semver@7.8.6: {}
 
-  sharp@0.35.6(@types/node@26.6.11):
+  sharp@0.35.6(@types/node@26.6.12):
     dependencies:
       '@img/colour': 1.1.0
       detect-libc: 2.1.2
@@ -2939,7 +2939,7 @@ snapshots:
       '@img/sharp-win32-arm64': 0.35.6
       '@img/sharp-win32-ia32': 0.35.6
       '@img/sharp-win32-x64': 0.35.6
-      '@types/node': 26.6.11
+      '@types/node': 26.6.12
 
   source-map-js@1.2.1: {}
 
