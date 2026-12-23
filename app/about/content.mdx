@@ -1,5 +1,6 @@
 import avatar from "./images/avatar.jpg";
 import banner from "./images/banner.webp";
+import signature from "./images/del.svg";
 import wechat from "./images/wechat.jpg";
 
 import {
@@ -16,7 +17,7 @@ import { LiveAge } from "./components/LiveAge";
 
 <BaseImage src={avatar.src} alt="Del Wang" size={200} />
 
-这是一个叫 Del 的家伙 🙋
+这是一个叫 <RawImage src={signature.src} alt="Del Wang" title="Del Wang" className="signature" /> 的家伙 🙋
 
 他喜欢折腾，动手做一些小玩意儿 <a className="social-link" aria-label="GitHub 个人主页" rel="noreferrer" target="_blank" href="https://github.com/idootop"><IconGithubMark size="1.1em" color="#24292f" /></a>
 
