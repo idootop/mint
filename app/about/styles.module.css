@@ -4,11 +4,65 @@
   margin: 0 auto;
 }
 
-.page :global(.signature) {
+.signature,
+.page :global(.wave) {
   display: inline-block;
+  padding: 0.375em;
+  margin: -0.375em;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.signature {
+  vertical-align: -0.375em;
+}
+
+.signature svg {
   width: 5em;
   height: 1.375em;
-  vertical-align: -0.375em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signature image {
+    mask: none;
+  }
+}
+
+.page :global(.wave) > span {
+  display: inline-block;
+  pointer-events: none;
+  transform-origin: 50% 85%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page :global(.wave:hover) > span {
+    animation: wave 600ms ease-in-out infinite;
+  }
+
+  @media (hover: none) {
+    .page :global(.wave:hover) > span {
+      animation-iteration-count: 3;
+    }
+
+    /* 触屏可能保留 :hover，按下时重置以便再次播放。 */
+    .page :global(.wave:active) > span {
+      animation: none;
+    }
+  }
+}
+
+@keyframes wave {
+  0% {
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: rotate(-18deg);
+  }
+  75% {
+    transform: rotate(18deg);
+    animation-timing-function: ease-in;
+  }
 }
 
 .page :global(.markdown-body a.social-link) {

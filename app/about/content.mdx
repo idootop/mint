@@ -1,6 +1,5 @@
 import avatar from "./images/avatar.jpg";
 import banner from "./images/banner.webp";
-import signature from "./images/del.svg";
 import wechat from "./images/wechat.jpg";
 
 import {
@@ -10,6 +9,7 @@ import {
 } from "./components/IconSocial";
 
 import { LiveAge } from "./components/LiveAge";
+import { Signature } from "./components/Signature";
 
 <BaseImage src={banner.src} />
 
@@ -17,13 +17,13 @@ import { LiveAge } from "./components/LiveAge";
 
 <BaseImage src={avatar.src} alt="Del Wang" size={200} />
 
-这是一个叫 <RawImage src={signature.src} alt="Del Wang" title="Del Wang" className="signature" /> 的家伙 🙋
+这是一个叫 <Signature /> 的家伙 <span className="wave"><span>🙋</span></span>
 
 他喜欢折腾，动手做一些小玩意儿 <a className="social-link" aria-label="GitHub 个人主页" rel="noreferrer" target="_blank" href="https://github.com/idootop"><IconGithubMark size="1.1em" color="#24292f" /></a>
 
 偶尔也会看看书，写写文章，剪剪视频 <a className="social-link" aria-label="B 站个人主页" rel="noreferrer" target="_blank" href="https://space.bilibili.com/403686846"><IconBilibili size="1.1em" /></a>
 
-无聊时喜欢去公园逛逛，看看电影，追追剧 <a className="social-link" aria-label="豆瓣个人主页" rel="noreferrer" target="_blank" href="https://www.douban.com/people/del_404"><IconDouban size="1.1em" /></a>
+无聊时喜欢去公园逛逛，看看电影追追剧 <a className="social-link" aria-label="豆瓣个人主页" rel="noreferrer" target="_blank" href="https://www.douban.com/people/del_404"><IconDouban size="1.1em" /></a>
 
 ---
 
