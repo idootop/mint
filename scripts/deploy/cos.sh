@@ -5,6 +5,7 @@
 # 部署时先读云端清单，只上传"云端没有"或"内容变了"的文件，再清理旧对象。
 #
 # 依赖 coscli v1.0.9+（https://github.com/tencentyun/coscli/releases）
+# 批量删除还需要 curl 8.3+、openssl 和 awk。
 #
 # 环境变量：
 #   COS_SECRET_ID / COS_SECRET      SecretId（必填）
@@ -237,46 +238,50 @@ remote_push() {
   cos sync "$dir/" "$dest" -r "${args[@]}" >/dev/null
 }
 
-
-# 批量删除；列表文件每行一个 key
+# 用 COS 支持的 S3 签名直接提交清单，避免 coscli rm 逐个 HEAD 和 DELETE。
+# https://cloud.tencent.com/document/product/436/8289
 remote_purge() {
-  local list="$1" key out
-  local total done=0 failed=0
-  local args=(rm -f "${COS_ARGS[@]}" --log-path "$TMP_DIR")
-  total="$(wc -l <"$list" | tr -d ' ')"
+  need openssl
+  local xml md5 reply status reason
+  # 让 curl 从环境读取凭据，避免密钥进入命令行参数（curl 8.3+）。
+  local -x COS_SECRET_ID="$SECRET_ID" COS_SECRET_KEY="$SECRET_KEY"
+  # Quiet 模式仅接受空 DeleteResult。部分失败也会返回 HTTP 200。
+  local empty_result='^[[:space:]]*(<\?xml[^<>]*\?>[[:space:]]*)?<DeleteResult'
+  empty_result+='([[:space:]]+xmlns="[^"<>]*")?[[:space:]]*(/>|>[[:space:]]*</DeleteResult>)[[:space:]]*$'
+  local error_code='<Code>([a-zA-Z0-9_]+)</Code>'
 
-  # 快路径：一次删完。日志先落文件，避免上百行 "Start Delete object ..." 刷屏
-  if tr '\n' '\0' <"$list" |
-    xargs -0 -r -n 200 coscli "${args[@]}" >"$TMP_DIR/purge.log" 2>&1; then
-    return 0
-  fi
-
-  # 慢路径：逐条重试，跳过已经不存在的 key，其余错误报出来。
-  warn "批量删除失败，改为逐条清理（共 ${total} 个，不存在的会跳过）…"
-  while IFS= read -r key; do
-    [ -n "$key" ] || continue
-    done=$((done + 1))
-    # 先打印再删：某一条卡住时，日志里能看出卡在哪个 key
-    printf '  ↓ [%d/%d] %s\n' "$done" "$total" "$key"
-    if out="$(coscli "${args[@]}" "cos://$BUCKET/$key" 2>&1)"; then
-      continue
+  # 每行一批 XML，每批最多 1000 个 key。先转义 &，再处理尖括号。
+  LC_ALL=C awk '
+    length {
+      if (!n) printf "<Delete><Quiet>true</Quiet>"
+      gsub(/&/, "\\&amp;")
+      gsub(/</, "\\&lt;")
+      gsub(/>/, "\\&gt;")
+      gsub(/\r/, "\\&#13;")
+      printf "<Object><Key>%s</Key></Object>", $0
+      if (++n == 1000) { print "</Delete>"; n = 0 }
+    }
+    END { if (n) print "</Delete>" }
+  ' <"$1" | while IFS= read -r xml; do
+    md5="$(printf '%s' "$xml" | openssl dgst -md5 -binary | openssl base64 -A)" ||
+      die '无法计算 COS 批量删除请求的 Content-MD5'
+    reply="$(printf '%s' "$xml" | curl -q -sS --connect-timeout 10 --max-time 60 \
+      --aws-sigv4 "aws:amz:$REGION:s3" --variable %COS_SECRET_ID --variable %COS_SECRET_KEY \
+      --expand-user '{{COS_SECRET_ID}}:{{COS_SECRET_KEY}}' \
+      -H 'Content-Type: application/xml' -H "Content-MD5: $md5" \
+      --data-binary @- -w '%{http_code}' "https://$BUCKET.$ENDPOINT/?delete=")" ||
+      die 'COS 批量删除请求失败，保留旧清单'
+    status="${reply: -3}"
+    reply="${reply%???}"
+    if [[ "$status" != 200 || ! "$reply" =~ $empty_result ]]; then
+      # 不打印原始响应，签名错误时其中可能含有认证信息。
+      reason='响应异常'
+      if [[ "$reply" =~ $error_code ]]; then
+        reason="${BASH_REMATCH[1]}"
+      fi
+      die "COS 批量删除未确认成功（HTTP ${status}，${reason}），保留旧清单"
     fi
-    case "$out" in
-      *'not found'*)
-        printf '      - 已经不在远端，跳过\n'
-        ;;
-      *)
-        printf '      ✗ 删除 %s 失败：%s\n' "$key" "$out" >&2
-        failed=$((failed + 1))
-        ;;
-    esac
-  done <"$list"
-
-  if [ "$failed" -gt 0 ]; then
-    warn "有 ${failed} 个旧文件删除失败，远端清单保持不变（修好后重跑会继续清理）"
-    return 1
-  fi
-  return 0
+  done
 }
 
 # shellcheck source=incremental.sh
