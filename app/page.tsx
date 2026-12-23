@@ -1,7 +1,5 @@
-import { Hello } from '@/layouts/Home/Hello';
+import { Background } from '@/layouts/Home/Background';
 import { getOGMetadata } from '@/utils/metadata';
-
-import { Background } from '../src/layouts/Home/Background';
 
 // @ts-expect-error
 export const metadata = await getOGMetadata({
@@ -11,9 +9,5 @@ export const metadata = await getOGMetadata({
 });
 
 export default function Index() {
-  return (
-    <Background>
-      <Hello />
-    </Background>
-  );
+  return <Background />;
 }

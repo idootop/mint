@@ -24,7 +24,7 @@ export const Header = () => {
             maxWidth: kPageMaxWidth,
           }}
         >
-          <Link href="/">
+          <Link href="/" prefetch={isHome ? false : null}>
             <IconLogo borderRadius="50%" />
           </Link>
           <Expand justifyContent="center" width="100%">
@@ -60,6 +60,7 @@ const LinkItem = (props: { href: string; children: any }) => {
       className={styles.link}
       data-active={active}
       href={href}
+      prefetch={currentPath === '/' ? false : null}
       style={{
         fontSize: '16px',
         fontWeight: active ? 'bold' : undefined,

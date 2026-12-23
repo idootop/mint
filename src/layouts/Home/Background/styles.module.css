@@ -1,0 +1,120 @@
+.background {
+  --hello-size: min(48px, 11vw, 14vh);
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.background > svg {
+  position: absolute;
+}
+
+.projects {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+/* 问候语和点击区止于页脚，背景单独覆盖整个视口。 */
+.field {
+  --scale: min(1.14px, max(0.52px, 0.091vw), 100dvh / 580);
+  /* 按五个全角字和光标预留半宽，打字、回删和换语言都不改变轨道。 */
+  --clearance: calc(2.66 * var(--hello-size) + min(14px, 1.5vw));
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.background ~ :global(footer) {
+  position: relative;
+  background: rgb(255 255 255 / 80%);
+  -webkit-backdrop-filter: saturate(180%) blur(5px);
+  backdrop-filter: saturate(180%) blur(5px);
+}
+
+.rock {
+  --diameter: calc(var(--size) * var(--scale));
+  --x: calc(var(--lane) * 100vw);
+  --gap: calc(var(--clearance) + var(--diameter) * 0.6);
+  --room: calc(50vw - var(--x) - var(--diameter) * 0.5);
+  --push: clamp(
+    0px,
+    min(var(--gap) - var(--x) * 0.58, var(--gap) * (1 - 2 * var(--lane))),
+    var(--room)
+  );
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--diameter);
+  height: var(--diameter);
+  /* 上浮和绕字始终由 CSS 驱动，脚本到达时不切换轨道。 */
+  animation-name: rise, bend;
+  animation-duration: var(--period);
+  animation-timing-function: linear, ease-in-out;
+  animation-delay: var(--delay);
+  animation-iteration-count: infinite;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(68dvh);
+  }
+  to {
+    transform: translateY(-68dvh);
+  }
+}
+
+@keyframes bend {
+  0%,
+  16%,
+  89%,
+  100% {
+    translate: calc(-50% + var(--side) * var(--x)) -50%;
+  }
+  40%,
+  65% {
+    translate: calc(-50% + var(--side) * (var(--x) + var(--push))) -50%;
+  }
+}
+
+.rock svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.rock svg:only-child {
+  animation: turn calc(2 * var(--period)) var(--delay) linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: calc(var(--side) * 1turn);
+  }
+}
+
+.rock canvas {
+  position: absolute;
+  inset: -20%;
+  visibility: hidden;
+  width: 140%;
+  max-width: none;
+  height: 140%;
+}
+
+.rock[data-painted] canvas {
+  visibility: visible;
+}
+.rock[data-painted] svg {
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rock,
+  .rock svg:only-child {
+    animation-play-state: paused;
+  }
+}

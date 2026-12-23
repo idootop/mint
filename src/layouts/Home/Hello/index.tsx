@@ -1,62 +1,62 @@
-'use client';
-
-import { Center } from '@/common/components/Flex';
-import { useEffectSafely } from '@/common/hooks/useEffectSafely';
-import { sleep } from '@/common/utils/base';
+import { useEffect, useRef } from 'react';
 
 import { hellos } from './hello';
 import styles from './styles.module.css';
 
-export const Hello = () => {
-  useEffectSafely((isDisposed) => {
-    let timer: any;
-    let languageIndex = 0;
-    let charIndex = 0;
-    let isDeleting = false;
+export function Hello() {
+  const label = useRef<HTMLSpanElement>(null);
 
-    async function type() {
-      const text = hellos[languageIndex];
-      const speed = isDeleting ? 50 : 150;
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const segmenter = Intl.Segmenter ? new Intl.Segmenter() : null;
+    const split = (word: string) =>
+      segmenter
+        ? Array.from(segmenter.segment(word), (item) => item.segment)
+        : Array.from(word);
+    const text = label.current!;
+    let timer: number;
 
-      if (!isDeleting && charIndex === text.length) {
-        setTimeout(() => {
-          isDeleting = true;
-        }, 1000);
-      } else if (isDeleting && charIndex === 0) {
-        isDeleting = false;
-        languageIndex = (languageIndex + 1) % hellos.length;
-        await sleep(200);
-      }
-
-      if (isDisposed()) {
-        return;
-      }
-
-      let e = document.getElementsByClassName(styles.hello)[0];
-      e = e?.children?.[0];
-      if (!e) {
-        return;
-      }
-      e.textContent = isDeleting
-        ? text.substring(0, charIndex - 1)
-        : text.substring(0, charIndex + 1);
-
-      charIndex += isDeleting ? -1 : 1;
-      timer = setTimeout(type, speed);
-    }
-
-    type();
-
+    const start = () => {
+      window.clearTimeout(timer);
+      // 先显示完整的「你好」，脚本到达后再从停留和回删开始。
+      text.textContent = hellos[0];
+      if (motion.matches || document.hidden) return;
+      let index = 0;
+      let letters = split(hellos[0]);
+      let length = letters.length;
+      let deleting = true;
+      const type = () => {
+        length += deleting ? -1 : 1;
+        text.textContent = letters.slice(0, length).join('');
+        let delay = deleting ? 50 : 150;
+        if (!length) {
+          index = (index + 1) % hellos.length;
+          letters = split(hellos[index]);
+          deleting = false;
+          delay = 200;
+        } else if (length === letters.length) {
+          deleting = true;
+          delay = 1120;
+        }
+        timer = window.setTimeout(type, delay);
+      };
+      timer = window.setTimeout(type, 1350);
+    };
+    start();
+    motion.addEventListener('change', start);
+    document.addEventListener('visibilitychange', start);
     return () => {
-      clearTimeout(timer);
+      window.clearTimeout(timer);
+      motion.removeEventListener('change', start);
+      document.removeEventListener('visibilitychange', start);
     };
   }, []);
+
   return (
-    <Center height="100%">
-      <div className={styles.hello}>
-        <span />
-        <div />
-      </div>
-    </Center>
+    <h1 aria-label={hellos[0]} className={styles.hello}>
+      <span dir="auto" ref={label}>
+        {hellos[0]}
+      </span>
+    </h1>
   );
-};
+}

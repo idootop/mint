@@ -1,31 +1,30 @@
 .hello {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
-}
-
-.hello span {
-  padding-right: 8px;
-  overflow: hidden;
-  font-size: 48px;
+  font-size: var(--hello-size);
   font-weight: 600;
   white-space: nowrap;
+  pointer-events: none;
 }
 
-.hello > div {
-  display: inline-block;
-  width: 8px;
-  height: 80%;
+.hello::after {
+  width: 0.16em;
+  height: 0.94em;
+  margin-left: 0.16em;
+  content: "";
   background: #64ba5e;
-  border-radius: 0px;
-  animation: typing 0.75s step-end infinite;
 }
 
-@keyframes typing {
-  from,
-  to {
-    opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .hello::after {
+    animation: blink 750ms step-end infinite;
   }
+}
+
+@keyframes blink {
   50% {
-    opacity: 1;
+    opacity: 0;
   }
 }
