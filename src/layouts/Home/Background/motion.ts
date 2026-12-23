@@ -35,7 +35,6 @@ export function animateRocks(field: HTMLDivElement) {
       size: 0,
       lastDraw: -1,
       progress: 0,
-      bend: 0,
       sway: 0,
       velocity: 0,
       offset: 0,
@@ -78,11 +77,8 @@ export function animateRocks(field: HTMLDivElement) {
       // 只有整块石头离开视口、从底部开始下一轮时才重置横移。
       if (progress < rock.progress) rock.offset = rock.velocity = 0;
       rock.progress = progress;
-      rock.bend = Math.exp(-((rock.progress * 6) ** 2));
       rock.sway = renderer
-        ? Math.sin(t * 0.86 + i * 3.8) *
-          Math.min(22.8, width * 0.021) *
-          (1 - rock.bend)
+        ? Math.sin(t * 0.86 + i * 3.8) * Math.min(22.8, width * 0.021)
         : 0;
 
       let push = 0;
@@ -112,7 +108,7 @@ export function animateRocks(field: HTMLDivElement) {
     }
 
     for (const rock of rocks) {
-      const { node, layer, renderer, size, progress, bend, index: i } = rock;
+      const { node, layer, renderer, size, progress, index: i } = rock;
       if (Math.abs(progress) * 1.36 * height > height / 2 + size * 0.68)
         continue;
       const x = (rock.sway + rock.offset) * blend;
@@ -123,10 +119,7 @@ export function animateRocks(field: HTMLDivElement) {
       const yaw =
         (i % 2 ? 1 : -1) * (1.65 * progress + 0.13 * Math.sin(t * 0.41 + i));
       const pitch = 0.27 * Math.sin(t * 0.59 + i * 2.8);
-      const roll =
-        Math.sign(tracks[i][0]) * 0.17 * bend +
-        Math.sin(t * 0.46 + i) * 0.38 +
-        rock.offset * 0.002;
+      const roll = Math.sin(t * 0.46 + i) * 0.38 + rock.offset * 0.002;
       // 改画布尺寸会清空内容，放到绘制的同一帧，避免视口变化时闪白。
       if (rock.lastDraw < 0) renderer.resize();
       renderer.draw(yaw * blend, pitch * blend, roll * blend);

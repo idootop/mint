@@ -18,8 +18,6 @@
 /* 问候语和点击区止于页脚，背景单独覆盖整个视口。 */
 .field {
   --scale: min(1.14px, max(0.52px, 0.091vw), 100dvh / 580);
-  /* 按五个全角字和光标预留半宽，打字、回删和换语言都不改变轨道。 */
-  --clearance: calc(2.66 * var(--hello-size) + min(14px, 1.5vw));
   position: fixed;
   inset: 0;
   z-index: 0;
@@ -37,22 +35,16 @@
 .rock {
   --diameter: calc(var(--size) * var(--scale));
   --x: calc(var(--lane) * 100vw);
-  --gap: calc(var(--clearance) + var(--diameter) * 0.6);
-  --room: calc(50vw - var(--x) - var(--diameter) * 0.5);
-  --push: clamp(
-    0px,
-    min(var(--gap) - var(--x) * 0.58, var(--gap) * (1 - 2 * var(--lane))),
-    var(--room)
-  );
   position: absolute;
   top: 50%;
   left: 50%;
   width: var(--diameter);
   height: var(--diameter);
-  /* 上浮和绕字始终由 CSS 驱动，脚本到达时不切换轨道。 */
-  animation-name: rise, bend;
+  /* 上浮始终由 CSS 驱动，脚本到达时不切换轨道。 */
+  translate: calc(-50% + var(--side) * var(--x)) -50%;
+  animation-name: rise;
   animation-duration: var(--period);
-  animation-timing-function: linear, ease-in-out;
+  animation-timing-function: linear;
   animation-delay: var(--delay);
   animation-iteration-count: infinite;
 }
@@ -63,19 +55,6 @@
   }
   to {
     transform: translateY(-68dvh);
-  }
-}
-
-@keyframes bend {
-  0%,
-  16%,
-  89%,
-  100% {
-    translate: calc(-50% + var(--side) * var(--x)) -50%;
-  }
-  40%,
-  65% {
-    translate: calc(-50% + var(--side) * (var(--x) + var(--push))) -50%;
   }
 }
 
