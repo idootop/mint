@@ -47,4 +47,3 @@ next-env.d.ts
 
 # cos
 .cos.yaml
-coscli.log

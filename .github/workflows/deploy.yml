@@ -44,13 +44,6 @@ jobs:
         with:
           name: out
           path: out
-      - name: 缓存 coscli
-        uses: actions/cache@v6
-        with:
-          # scripts/deploy/cos.sh 把 coscli 装到 $HOME/.local/bin（可缓存目录）
-          path: ~/.local/bin
-          # key 带版本号：版本不变直接命中，版本升级自动失效并重新下载
-          key: coscli-${{ runner.os }}-${{ runner.arch }}-${{ vars.COSCLI_VERSION || '1.0.9' }}
       - name: 部署到腾讯云 COS
         env:
           COS_SECRET_ID: ${{ secrets.COS_SECRET_ID }}
