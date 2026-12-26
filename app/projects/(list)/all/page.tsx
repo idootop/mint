@@ -2,14 +2,12 @@ import Link from 'next/link';
 
 import { Column } from '@/common/components/Flex';
 import { getOGMetadata } from '@/utils/metadata';
-import { PageFrom } from '@/utils/page/from';
 
 import {
   getProjectCategoryName,
   getProjectsGroupedByCategory,
   type Project,
-} from '../_project';
-import { ProjectSwitcher } from '../_project/ProjectSwitcher';
+} from '../../_project';
 import styles from '../styles.module.css';
 
 // @ts-expect-error
@@ -33,7 +31,6 @@ export default async function Page() {
           )
         );
       })}
-      <ProjectSwitcher from={PageFrom.all} />
     </Column>
   );
 }

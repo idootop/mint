@@ -6,8 +6,7 @@ import { BannerImage } from '@/components/Image/BannerImage';
 import { getOGMetadata } from '@/utils/metadata';
 import { getPageLinkWithFrom, PageFrom } from '@/utils/page/from';
 
-import { getProjectsPinned, type Project } from './_project';
-import { ProjectSwitcher } from './_project/ProjectSwitcher';
+import { getProjectsPinned, type Project } from '../_project';
 import styles from './styles.module.css';
 
 // @ts-expect-error
@@ -26,7 +25,6 @@ export default async function Page() {
             <ProjectItem idx={idx} key={project.title} project={project} />
           );
         })}
-      <ProjectSwitcher from={PageFrom.pinned} />
     </Box>
   );
 }
