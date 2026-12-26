@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import type { MouseEvent } from 'react';
 
 import { Expand, Row } from '@/common/components/Flex';
 import { IconGithub } from '@/components/Icon/IconGithub';
@@ -14,6 +15,14 @@ import { useDeploymentCheck } from './useDeploymentCheck';
 // 项目列表页优先预取另一个列表，避免顶部导航占用弱网带宽。
 const getNavPrefetch = (path: string) =>
   path === '/' || /^\/projects(?:\/all)?\/?$/.test(path) ? false : null;
+
+function greet({ currentTarget }: MouseEvent<HTMLAnchorElement>) {
+  currentTarget.dataset.greeting = '';
+  // 悬停中点击或连续轻点时，从头播放。
+  for (const animation of currentTarget.getAnimations({ subtree: true })) {
+    animation.currentTime = 0;
+  }
+}
 
 export const Header = () => {
   const currentPath = usePathname() ?? '';
@@ -30,8 +39,18 @@ export const Header = () => {
             maxWidth: 'var(--page-width)',
           }}
         >
-          <Link href="/" prefetch={getNavPrefetch(currentPath)}>
-            <IconLogo borderRadius="50%" />
+          <Link
+            aria-label="首页"
+            className={styles.home}
+            href="/"
+            onAnimationEnd={({ currentTarget }) => {
+              delete currentTarget.dataset.greeting;
+            }}
+            onClick={greet}
+            onMouseEnter={greet}
+            prefetch={getNavPrefetch(currentPath)}
+          >
+            <IconLogo size={38} />
           </Link>
           <Expand justifyContent="center" width="100%">
             <LinkItem href="/projects">项目</LinkItem>

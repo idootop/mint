@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>个人形象提案 · Del Wang</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f6f5;
+      --surface: #fff;
+      --ink: #17191a;
+      --secondary: #565d60;
+      --muted: #737b7d;
+      --line: #e4e7e5;
+      --hover: #b3bbb8;
+      --track: #e9ebe9;
+      --accent: #008952;
+      --nav: #000;
+      --nav-muted: rgb(0 0 0 / 30%);
+      --gap: clamp(12px, 1.25vw, 18px);
+      --pad: clamp(22px, 3.9svh, 48px);
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft Yahei", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      -webkit-font-smoothing: antialiased;
+    }
+    :root.dark {
+      color-scheme: dark;
+      --paper: #111214;
+      --surface: #1c1e22;
+      --ink: #f2f3f5;
+      --secondary: #bcc0c5;
+      --muted: #999fa7;
+      --line: #2e3137;
+      --hover: #6b737e;
+      --track: #23262b;
+      --accent: #43d392;
+      --nav: #f2f3f5;
+      --nav-muted: #959aa4;
+    }
+    * { box-sizing: border-box; }
+    body { max-width: 1280px; margin: 0 auto; padding: var(--pad) 40px; }
+    h1, h2, p { margin: 0; }
+    svg { display: block; }
+    button {
+      font: inherit;
+      color: inherit;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .bar, .identity, .tools, .sizes, .mode, .heading, .paging, .tab, .tabs, .nav {
+      display: flex;
+      align-items: center;
+    }
+    .bar { justify-content: space-between; margin-bottom: var(--pad); gap: 20px; }
+    .identity { gap: 22px; }
+    .signature { width: 148px; height: auto; fill: currentColor; order: -1; }
+    h1 { display: flex; align-items: center; gap: 20px; font-size: 16px; font-weight: 500; }
+    h1 button { color: var(--muted); padding: 6px 0; }
+    h1 [aria-pressed="true"] { color: var(--ink); font-weight: 650; }
+    .identity::before { content: ""; height: 22px; width: 1px; background: var(--hover); opacity: .6; }
+    .tools { gap: 12px; font-size: 13px; }
+    .sizes { padding: 3px; background: var(--track); border-radius: 100px; }
+    .sizes button {
+      min-width: 64px;
+      height: 31px;
+      padding: 0 12px;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums;
+      border-radius: inherit;
+    }
+    .sizes button[aria-pressed=true] {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 550;
+      box-shadow: 0 1px 4px #0000000f;
+    }
+    .mode, .step, .close {
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: var(--surface);
+      transition: border-color .16s;
+    }
+    #mono { gap: 7px; width: auto; padding: 0 14px; border-radius: 24px; }
+    #mono[aria-pressed=true] { background: var(--ink); color: var(--surface); }
+    .mode svg, .step svg, .close svg {
+      width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.7;
+      stroke-linecap: round; stroke-linejoin: round; fill: none;
+    }
+    :root:not(.dark) .sun, .dark .moon { display: none; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--gap);
+    }
+    .card {
+      height: min(21.5vw, clamp(174px, 50svh - 155px, 262px));
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      transition: border-color .16s, box-shadow .16s;
+    }
+    .number {
+      font: 500 12px/1.4 "SFMono-Regular", Menlo, Consolas, monospace;
+      letter-spacing: .03em;
+      color: var(--muted);
+    }
+    .card .number { position: absolute; top: 16px; left: 18px; }
+    .name { position: absolute; bottom: 8.5%; font-size: 15px; font-weight: 500; }
+    .card[aria-pressed=true] {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }
+    .card[aria-pressed=true] .number { color: var(--accent); }
+    .card[aria-pressed=true]::after {
+      content: "";
+      position: absolute;
+      top: 20px;
+      right: 18px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .mark:not([data-animal]) { fill: currentColor; }
+    .mark.ink-cat { fill: #17181d; }
+    .mint { fill: #10c483; }
+    .dark .dark-ink { filter: url(#rim); }
+    .dark :is(.nav, .tab, .miniatures, #compare) .dark-ink,
+    .dark .gallery.small .dark-ink { filter: url(#fine-rim); }
+    .card .mark.ink-cat { width: var(--size, min(62%, 144px)); height: var(--size, 56%); }
+    .gallery.friends { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mark.icon .body, .mark:not(.icon) .icon-only, [hidden] { display: none; }
+    .mark:not(.icon) .frog { transform: translate(-3px, 6px) scale(.87); }
+    .icon .dot { transform: translate(4px, -2px); }
+    .dark .mark[data-animal="黑猫"] { filter: url(#rim); }
+    .dark .duck-feet { stroke: #ffac26; }
+    .dark .capybara-feet { fill: #b46f44; }
+    .mark[data-animal] { overflow: visible; }
+    .card .mark[data-animal] { width: var(--size, min(68%, 164px)); height: var(--size, 62%); }
+    .card .mark.icon { width: var(--size, min(61%, 148px)); height: var(--size, 55%); }
+    .portrait { width: 88px; height: 88px; flex: none; }
+    .portrait svg { width: 100%; height: 100%; }
+    .details { display: flex; align-items: center; gap: 22px; }
+    .copy { flex: 1; min-width: 0; }
+    #species { color: var(--muted); font-size: 13px; }
+    @media (prefers-reduced-motion: no-preference) {
+      .card:is(:hover, :focus-visible) .blink,
+      .card:is(:hover, :focus-visible) .wave,
+      .card:is(:hover, :focus-visible) .cap {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: blink .37s ease-in-out;
+      }
+      .card:is(:hover, :focus-visible) .wave {
+        transform-origin: 12% 85%;
+        animation: wave .85s ease-in-out;
+      }
+      .card:is(:hover, :focus-visible) .cap {
+        transform-origin: 30% 100%;
+        animation: nod .65s ease-in-out;
+      }
+      .card:is(:hover, :focus-visible) .mark { translate: 0 -3px; }
+      .card .mark { transition: translate .2s ease-out; }
+    }
+    @keyframes blink { 0%, 26%, 89%, 100% { scale: 1; } 52% { scale: 1 .08; } }
+    @keyframes wave { 20%, 60% { rotate: 7deg; } 40%, 80% { rotate: -9deg; } }
+    @keyframes nod { 45% { rotate: -9deg; } }
+    .card .mark { width: var(--size, min(54%, 124px)); height: var(--size, 52%); margin-bottom: 6%; }
+    .mono .mark { --color: currentColor; --cut: var(--surface); }
+    .mono .facets { display: none; }
+    .dark:not(.mono) .mark .sky { fill: #344c83; }
+    /* The browser inset uses the site's own header colors and dimensions. */
+    .browser {
+      --surface: #fff;
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      box-shadow: 0 0 0 1px var(--line), 0 4px 14px #09182b05;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+    .dark .browser { --surface: #111214; }
+    .browser .mark { flex: none; }
+    .tabs { height: 38px; padding: 6px 14px 0; background: var(--paper); gap: 20px; }
+    .lights {
+      width: 9px;
+      height: 9px;
+      margin: 0 14px 6px;
+      background: var(--hover);
+      box-shadow: 14px 0 var(--hover), -14px 0 var(--hover);
+      border-radius: 50%;
+      opacity: .62;
+    }
+    .tab { width: 164px; height: 100%; background: var(--surface); padding: 0 12px; gap: 9px; border-radius: 9px 9px 0 0; font-size: 12px; }
+    .tab .mark { width: 16px; height: 16px; }
+    .tab .cross { width: 10px; height: 10px; stroke: var(--muted); margin-left: auto; }
+    .nav { height: 64px; padding: 0 20px; color: var(--nav-muted); justify-content: space-between; font-size: 16px; }
+    .nav svg { width: 32px; height: 32px; }
+    .nav .mark { color: var(--ink); }
+    .links { display: flex; gap: 32px; }
+    .inspector {
+      width: 100%;
+      position: static;
+      margin: calc(var(--gap) + 6px) 0 0;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 26px 30px;
+      color: var(--ink);
+      background: var(--surface);
+      max-width: none;
+      max-height: none;
+      outline: none;
+    }
+    .inspector[open] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(57%, 640px);
+      gap: 3.6%;
+      align-items: center;
+    }
+    .heading { gap: 12px; }
+    .heading .number { color: var(--accent); font-size: 14px; }
+    h2 { font-size: 20px; font-weight: 600; }
+    #story { margin-top: 10px; line-height: 1.85; color: var(--secondary); text-wrap: balance; font-size: 14px; }
+    .paging { gap: 8px; margin-left: auto; }
+    .step, .close { display: grid; place-items: center; width: 32px; height: 32px; }
+    .close, .large { display: none; }
+    #compare {
+      display: flex;
+      gap: 7px;
+      width: auto;
+      border-radius: 22px;
+      padding: 0 14px 0 11px;
+      white-space: nowrap;
+    }
+    #compare[hidden] { display: none; }
+    #compare .mark {
+      width: 24px;
+      height: 24px;
+      stroke: none;
+      fill: #18191f;
+    }
+    .compare-sheet {
+      background: var(--surface);
+      color: var(--ink);
+      border: 0;
+      border-radius: 22px;
+      width: min(94vw, 666px);
+      max-width: none;
+      max-height: 94dvh;
+      padding: clamp(16px, 3vw, 30px);
+    }
+    .compare-sheet::backdrop { background: #0b111470; }
+    .compare-sheet .close { display: grid; position: static; margin-left: auto; }
+    .pair { display: grid; grid-template-columns: repeat(2, 1fr); margin: 28px 0 22px; }
+    .pair figure { margin: 0; display: grid; justify-items: center; gap: 20px; }
+    .pair figure + figure { border-left: 1px solid var(--line); }
+    .pair figure > .mark { width: min(32vw, 33dvh, 192px); aspect-ratio: 1; }
+    .pair figcaption { font-size: 15px; font-weight: 550; }
+    .pair select { color: inherit; font: inherit; cursor: pointer; border: 0; background: transparent; }
+    .miniatures { display: flex; align-items: center; gap: 20px; }
+    .miniatures .mark:first-child { width: 32px; height: 32px; }
+    .miniatures .mark:last-child { width: 16px; height: 16px; }
+    .compare-sheet .paging { justify-content: center; gap: 20px; }
+    .compare-sheet .step { height: 38px; width: 38px; }
+    #position { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--secondary); }
+    html:has(.compare-sheet[open]) { overflow: hidden; }
+    @media (hover:hover) {
+      .mode:hover, .step:hover, .close:hover, .card[aria-pressed=false]:hover { border-color: var(--hover); }
+      .sizes button:hover { color: var(--ink); }
+    }
+    @media (max-width: 1150px) {
+      .portrait { width: 62px; height: 62px; }
+      .details { gap: 14px; }
+    }
+    @media (max-width: 1020px) {
+      .portrait { display: none; }
+      .identity, h1 { gap: 12px; }
+      h1 { font-size: 14px; }
+      .signature { width: 105px; }
+      .tools { gap: 8px; }
+      #compare { padding: 0 10px; }
+      .sizes button { min-width: 56px; }
+      .heading { gap: 9px; }
+      body { padding-inline: 24px; }
+      .card { border-radius: 14px; }
+      .card .number { left: 13px; top: 10px; }
+      .card[aria-pressed=true]::after { top: 15px; right: 14px; }
+      .name { font-size: 14px; bottom: 7%; }
+      .inspector { padding: 20px; }
+      .inspector[open] { gap: 3%; grid-template-columns: minmax(0, 1fr) 55%; }
+    }
+    @media (min-width: 761px) and (max-height: 800px) {
+      :root { --pad: clamp(14px, 3svh, 24px); }
+      .inspector { padding-block: 20px; }
+    }
+    @media (max-width: 760px) {
+      body { padding: 24px 16px; max-width: 600px; }
+      .bar { display: block; margin-bottom: 20px; }
+      .identity { gap: 10px; margin: 0 0 20px; }
+      .signature { width: clamp(91px, 25vw, 132px); }
+      h1 { flex: 1; gap: 8px; font-size: clamp(14px, 3.8vw, 16px); justify-content: space-between; }
+      .gallery.friends { grid-template-columns: 1fr 1fr; }
+      .card .mark.ink-cat { height: var(--size, 53%); }
+      #compare { gap: 4px; }
+      .sizes button[data-size="32px"], .sizes button[data-size="16px"] { min-width: 54px; }
+      .card .mark[data-animal] { height: var(--size, 60%); }
+      .card .mark.icon { height: var(--size, 54%); }
+      .tools { gap: 8px; }
+      .sizes { margin-right: auto; }
+      .sizes button { padding: 0 8px; min-width: clamp(48px, 15vw, 65px); }
+      .gallery { grid-template-columns: 1fr 1fr; }
+      .card { height: min(46vw, 240px); }
+      .card .mark { margin-bottom: 5%; }
+      .card .number { font-size: 11px; }
+      .inspector {
+        position: fixed;
+        inset: 0;
+        border-radius: 20px;
+        border: none;
+        width: min(94vw, 480px);
+        max-height: 94dvh;
+        padding: 22px;
+        margin: auto;
+      }
+      .inspector[open] { grid-template-columns: 100%; gap: 20px; }
+      .inspector::backdrop { background: #0b111464; }
+      html:has(.inspector[open]) { overflow: hidden; }
+      .large { display: grid; place-items: center; }
+      .large .mark { width: min(45vw, 29dvh, 190px); }
+      .close { display: grid; position: absolute; top: 14px; right: 14px; }
+      .step, .close { width: 38px; height: 38px; }
+      .links { gap: min(6vw, 32px); }
+      .nav { padding: 0 min(4.5vw, 20px); }
+    }
+    @media (max-width: 360px) {
+      .identity { gap: 7px; }
+      .signature { width: 78px; }
+      h1 { font-size: 13px; gap: 7px; }
+      #compare .mark { display: none; }
+      #compare { padding: 0 9px; }
+      .tools { gap: 6px; }
+      .sizes button { padding: 0 5px; }
+      #mono { padding: 0 9px; gap: 4px; }
+      .inspector { padding: 18px 14px; }
+      .name { font-size: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="identity">
+      <!-- Signature from app/about/images/del.svg -->
+      <svg class="signature" role="img" aria-label="Del Wang" viewBox="0 0 668 185">
+<path d="M71.1334 1.45953C72.1146 0.188705 73.8524 -0.431931 75.3478 0.336474C78.581 2.06834 80.5139 5.7094 80.8922 9.27953C81.4182 14.3451 78.7406 18.9201 77.5999 23.7078C84.5391 25.0791 91.6203 25.6938 98.5005 27.3902C112.751 30.4934 126.849 35.3403 139.055 43.4676C147.3 49.0652 155.321 56.3 158.259 66.1474C159.518 71.8868 159.394 78.1996 156.74 83.5429C153.595 90.2162 148.4 95.6187 142.897 100.418C131.548 110.023 118.189 116.844 104.825 123.169C87.264 131.125 69.0646 137.603 50.6229 143.189C41.5794 145.973 32.4117 148.355 23.1968 150.495C16.2102 152.262 8.30745 151.86 2.11292 147.929C-0.0799912 146.718 -0.71836 143.526 0.924845 141.617C3.0882 139.063 6.28004 137.467 7.94098 134.459C10.1753 130.504 11.7948 126.237 13.7454 122.135C25.7148 94.8326 37.2231 67.3178 49.9905 40.3704C50.4101 39.4365 50.7352 38.4671 51.0603 37.4977C41.0711 37.084 31.0404 36.8357 21.063 37.6337C15.3649 38.0593 9.73786 39.5192 3.99256 39.2178C2.8163 39.3005 1.79373 38.3784 1.65779 37.2258C1.30905 34.6014 2.36117 32.042 3.7443 29.8728C5.31658 27.4021 7.33807 24.955 10.2048 23.9856C14.431 22.4606 18.9646 22.2478 23.3505 21.4026C35.1425 20.0845 47.0173 21.0184 58.833 21.308C63.0474 14.7825 65.9083 7.32305 71.1334 1.45953ZM70.767 39.4187C57.6982 66.5612 44.1565 93.479 31.7142 120.917C30.4198 123.801 28.948 126.627 28.1027 129.689C31.6374 129.393 35.0716 128.441 38.4999 127.561C59.9147 122.182 80.9927 115.042 100.563 104.721C114.436 97.1969 128.043 88.4903 138.458 76.4559C141.147 73.1163 144.002 69.2683 143.612 64.7229C143.665 60.9223 140.721 58.026 137.813 56.0163C131.382 51.6659 123.923 49.1479 116.487 47.1205C105.15 44.2479 93.63 42.185 82.0566 40.5832C78.3269 39.9507 74.5735 39.2119 70.767 39.4187Z"/>
+<path d="M332.125 2.40525C335.169 1.27038 338.597 1.78462 341.665 2.61213C346.169 4.14894 351.264 6.71423 352.393 11.8093C354.072 20.4569 351.489 29.193 348.557 37.279C344.254 48.545 339.194 59.5096 334.111 70.4387C329.601 80.6644 324.802 90.7541 320.298 100.98C315.811 111.619 311 122.271 308.73 133.655C308.411 136.344 307.773 139.365 309.049 141.883C310.356 144.158 313.252 142.952 314.984 141.889C322.709 137.036 328.992 130.315 335.276 123.79C349.763 107.736 361.449 89.3769 371.657 70.3677C374.186 65.5918 376.042 60.4967 378.377 55.6262C379.211 53.6756 381.025 52.0797 383.242 52.1152C391.428 52.5762 398.249 60.1538 398.243 68.293C397.221 86.5693 389.602 104.042 390.666 122.507C390.749 125.74 391.765 129.452 394.827 131.078C398.025 132.1 401.14 130.114 403.705 128.418C410.449 123.583 415.651 116.974 420.468 110.301C432.426 93.2012 440.931 73.7073 445.441 53.3387C446.458 49.7922 446.588 46.0861 447.291 42.4805C448.556 35.1984 448.533 27.7744 448.349 20.4096C448.296 17.9329 448.012 15.409 448.609 12.9738C448.988 11.7089 450.14 10.8222 451.464 10.7809C456.642 10.2607 461.483 13.1511 465.018 16.6858C468.127 20.0608 468.34 24.9373 468.251 29.2758C468.535 38.0592 466.667 46.7186 464.527 55.1829C460.703 68.5886 454.828 81.3382 447.912 93.414C442.917 102.162 437.148 110.449 430.812 118.275C423.908 126.662 416.307 134.624 407.287 140.76C403.545 143.136 399.532 145.411 395.069 145.979C389.897 146.428 384.359 146.156 379.831 143.331C374.222 140.186 371.668 133.737 370.38 127.756C368.465 119.859 369.009 111.678 368.944 103.628C362.838 112.216 356.702 120.822 349.538 128.583C345.951 132.283 342.67 136.279 338.923 139.832C331.782 146.594 324.24 153.184 315.315 157.493C310.763 159.733 305.491 160.224 300.538 159.343C296.613 158.557 293.48 155.46 292.026 151.819C290.46 147.817 290.614 143.449 290.667 139.229C290.844 128.962 293.805 119.031 296.731 109.279C300.402 97.5811 304.888 86.1673 308.99 74.6176C314.014 61.0523 318.595 47.3333 323.141 33.6025C324.837 28.2237 326.551 22.8507 327.976 17.3951C328.827 13.7363 329.436 10.0302 330.299 6.37732C330.653 4.96463 331.168 3.53422 332.125 2.40525Z"/>
+<path d="M250.284 13.3284C254.942 9.66962 260.669 6.34775 266.828 7.3053C270.245 7.64813 272.84 10.6745 273.401 13.9491C274.081 18.2403 273.697 22.697 272.42 26.8464C269.914 34.5541 266.421 41.9249 262.159 48.811C254.357 61.6729 245.142 73.8374 233.757 83.7439C231.334 85.925 228.574 87.6687 225.967 89.6074C224.383 90.7423 223.691 92.6337 222.982 94.3715C220.559 100.85 219.034 107.629 217.899 114.445C217.42 118.505 216.935 122.832 218.46 126.733C219.051 128.56 221.073 129.771 222.964 129.393C226.138 128.808 228.993 127.182 231.653 125.421C237.428 121.626 242.228 116.62 247.341 112.039C248.594 110.573 252.465 110.384 251.357 112.601C248.946 116.047 246.655 119.167 243.918 122.253C238.055 128.707 231.517 134.902 223.437 138.448C219.424 140.21 214.648 141.096 210.516 139.223C206.526 137.55 203.742 133.82 202.442 129.783C201.467 126.621 201.029 123.329 200.509 120.072C195.745 124.481 190.922 129.015 184.916 131.692C177.203 135.381 167.681 136.196 159.961 132.077C154.647 129.411 151.367 123.748 150.622 117.967C149.262 106.122 155.037 94.673 162.976 86.2442C167.781 81.0722 173.993 76.7809 181.122 75.8293C185.88 75.2855 191.336 76.3613 194.474 80.2624C196.431 82.5203 196.478 85.6708 196.265 88.4903C195.94 92.6278 193.41 96.1684 190.674 99.1238C183.882 106.441 175.028 112.139 165.127 114.007C164.731 118.086 166.593 122.513 170.216 124.588C173.704 126.455 177.883 126.083 181.565 125.06C188.28 123.074 194.344 119.215 199.368 114.391C202.123 111.59 201.484 107.304 202.271 103.752C204.99 90.2812 209.984 77.3957 215.582 64.8825C220.748 54.0775 226.416 43.4854 233.072 33.5197C237.777 26.0012 243.481 19.0442 250.284 13.3284ZM257.596 26.5745C249.35 37.9765 242.08 50.0523 235.401 62.4295C233.137 66.8744 230.577 71.2011 228.846 75.9061C233.409 72.135 236.861 67.2645 240.454 62.6127C248.978 50.868 257.188 38.7567 263.146 25.4751C264.068 23.6014 264.582 21.5563 264.718 19.4697C261.438 20.7524 259.594 23.8851 257.596 26.5745ZM181.033 87.0539C177.457 88.8213 174.608 91.7648 172.214 94.9035C169.808 98.2135 167.562 101.754 166.546 105.756C170.689 104.739 174.2 102.168 177.457 99.5198C180.336 97.0255 183.173 94.2888 184.851 90.8132C185.531 89.5128 185.378 88.0233 185.265 86.6224C183.841 86.4924 182.339 86.3505 181.033 87.0539Z"/>
+<path d="M626.217 65.8755C631.578 62.1517 637.738 58.5521 644.523 59.155C648.726 59.1904 652.036 62.5123 653.738 66.0942C654.778 68.3758 655.913 71.0889 655.098 73.5832C653.295 75.457 650.54 76.2904 647.999 76.4204C645.079 76.7869 643.69 72.3538 640.74 73.5241C635.645 75.6698 631.72 79.76 627.902 83.6257C622.878 89.3828 617.984 95.3823 614.603 102.286C613.089 105.454 611.222 108.753 611.6 112.394C613.87 112.488 615.986 111.519 617.594 109.952C624.474 103.793 629.669 96.0502 636.254 89.5956C639.907 85.99 643.637 82.1185 648.507 80.2093C653.307 78.436 658.715 81.6279 660.654 86.0905C661.286 87.4796 660.571 88.8981 659.554 89.8616C655.228 94.3302 651.793 99.5435 648.412 104.733C645.374 109.379 642.768 114.291 640.321 119.274C639.274 121.384 638.364 123.577 637.838 125.882C644.505 124.304 650.865 121.425 656.664 117.778C659.69 115.964 661.99 113.221 664.821 111.152C666.121 109.805 668.87 111.625 667.729 113.292C661.357 122.353 651.504 128.04 641.733 132.78C638.908 134.204 635.474 135.103 633.736 137.987C631.537 141.481 630.124 145.388 628.263 149.058C624.633 156.34 620.307 163.309 615.17 169.628C610.749 174.629 606.251 179.907 600.092 182.809C597.225 184.346 593.885 184.718 590.693 184.364C587.247 184.068 584.398 181 583.955 177.643C583.429 173.346 583.896 168.86 585.74 164.911C589.588 156.039 596.699 149.206 603.774 142.852C609.253 138.33 614.987 134.057 621.229 130.634C623.717 129.434 624.462 126.585 625.502 124.263C627.352 119.51 629.604 114.929 631.537 110.213C625.437 115.172 619.225 120.598 611.387 122.477C608.337 123.459 604.814 123.092 602.261 121.094C600.955 119.983 600.021 118.529 599.004 117.17C594.134 122.418 588.997 127.519 582.95 131.403C578.57 134.216 573.162 135.86 567.99 134.606C563.651 133.087 561.021 128.317 561.37 123.837C561.689 117.554 564.792 111.974 566.79 106.152C563.232 107.168 560.554 109.834 557.699 112.039C550.47 117.79 543.927 124.345 536.716 130.114C534.446 131.752 532.236 134.193 529.233 134.163C524.894 133.59 521.88 129.89 520.242 126.089C515.585 128.548 511.205 132.49 505.572 132.083C501.523 132.402 497.852 129.488 496.664 125.722C494.926 121.644 496.038 117.205 496.664 113.026C492.16 116.395 488.389 120.616 483.991 124.109C478.424 128.566 472.548 133.129 465.503 134.902C461.974 135.86 457.688 135.132 455.377 132.1C452.463 128.105 452.558 122.826 453.415 118.174C455.472 108.77 460.23 100.158 465.987 92.5215C471.957 84.932 479.233 78.1287 487.999 73.8965C493.319 71.3549 499.531 69.9777 505.341 71.3844C509.142 72.703 514.337 76.9405 512.032 80.4398C511.58 81.1259 509.219 81.8406 507.788 82.4199C494.377 86.6698 482.543 95.3823 474.055 106.554C471.407 110.473 468.606 114.521 467.595 119.227C467.258 120.172 467.678 121.112 468.34 121.81C469.717 122.235 471.088 121.473 472.294 120.876C476.408 118.6 479.818 115.314 483.353 112.264C487.077 108.699 491.108 105.448 494.554 101.6C496.877 98.982 499.241 96.4049 501.482 93.7214C502.481 92.5924 503.456 91.3925 504.756 90.5886C507.978 89.4419 511.495 90.831 513.865 93.1185C515.455 94.5962 517.476 96.73 516.448 99.0884C513.226 105.478 509.112 111.808 508.504 119.114C508.149 121.254 510.253 123.837 512.488 122.862C516.743 121.567 520.319 118.76 523.594 115.846C525.592 114.102 526.857 111.726 527.761 109.273C531.361 100.318 534.99 91.363 538.152 82.2367C539.163 79.63 539.509 76.2495 541.282 74.4762C545.05 71.5947 551.239 74.9073 552.474 79.8605C553.704 86.5043 550.872 92.9766 547.876 98.7456C545.872 102.859 543.377 106.707 541.309 110.792C543.921 109.249 546.061 107.08 548.396 105.171C554.708 99.9218 561.435 95.1104 568.705 91.2684C572.293 89.5188 576.33 87.5978 580.397 88.7681C583.204 90.1808 585.433 92.7934 586.461 95.7606C587.324 98.1308 586.343 100.625 585.486 102.848C582.956 108.628 579.953 114.22 578.056 120.261C577.631 121.544 577.772 122.909 577.897 124.233C579.209 124.44 580.533 124.221 581.727 123.636C585.77 121.81 589.352 119.156 592.945 116.596C594.589 115.302 596.403 114.084 597.55 112.293C598.064 110.715 597.97 109.024 598.188 107.399C599.122 100.141 602.007 93.2426 605.937 87.1072C611.05 78.6547 618.102 71.4731 626.217 65.8755ZM609.596 149.248C604.43 154.981 599.205 160.768 595.381 167.512C594.601 168.842 594.234 170.349 593.938 171.85C597.154 170.645 599.258 167.819 601.451 165.343C606.221 159.609 610.672 153.616 614.916 147.486C616.447 145.305 618.161 143.142 618.746 140.482C615.306 142.976 612.528 146.209 609.596 149.248Z"/>
+</svg>
+      <h1 aria-label="个人形象提案">
+        <button id="modou" aria-pressed="true">墨逗</button>
+        <button id="friends" aria-pressed="false">兔与獭</button>
+        <button id="characters" aria-pressed="false">动物形象</button>
+        <button id="originals" aria-pressed="false" title="回看落笔 D、合字 DW 等首轮方案">首轮标识</button>
+      </h1>
+    </div>
+    <div class="tools">
+      <div class="sizes" role="group" aria-label="标识展示尺寸">
+        <button data-size="" aria-pressed="true">大图</button>
+        <button data-size="icon" hidden aria-pressed="false">头像</button>
+        <button data-size="32px" aria-pressed="false" title="导航栏尺寸">32 px</button>
+        <button data-size="16px" aria-pressed="false" title="浏览器标签页尺寸">16 px</button>
+      </div>
+      <button class="mode" id="compare" aria-haspopup="dialog">对照原版</button>
+      <button class="mode" id="mono" hidden aria-pressed="false" title="查看单色效果">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z"/>
+        </svg>
+        单色
+      </button>
+      <button class="mode" id="theme" aria-label="深色模式" title="切换深浅背景" aria-pressed="false">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M21 14A9.2 9.2 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z"/>
+        </svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <filter id="fine-rim" x="-20%" y="-20%" width="140%" height="140%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius=".9" result="edge"/>
+      <feFlood flood-color="#e6ecf1"/>
+      <feComposite in2="edge" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="rim" x="-15%" y="-15%" width="130%" height="130%">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2.3" result="mask"/>
+      <feFlood flood-color="#e6ecf1"/>
+      <feComposite in2="mask" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </svg>
+  <main>
+    <div class="gallery" role="group" aria-label="选择标识查看设计说明和网站效果"></div>
+    <dialog class="inspector" aria-labelledby="name" aria-describedby="story">
+      <button class="close" aria-label="关闭预览" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M6 18L18 6"/></svg>
+      </button>
+      <div class="large" aria-hidden="true"></div>
+      <div class="details">
+        <div class="portrait" aria-hidden="true"></div>
+        <div class="copy">
+          <div class="heading">
+            <span class="number"></span>
+            <h2 id="name"></h2>
+            <span id="species"></span>
+            <div class="paging">
+              <button class="step" aria-label="上一个方案" title="上一个方案 (←)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6L8 12L14 18"/></svg>
+              </button>
+              <button class="step" aria-label="下一个方案" title="下一个方案 (→)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L16 12L10 18"/></svg>
+              </button>
+            </div>
+          </div>
+          <p id="story" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="browser" role="img" aria-label="浏览器标签图标 16 像素，网站导航栏图标 32 像素">
+        <div class="tabs">
+          <span class="lights"></span>
+          <div class="tab">
+            Del Wang
+            <svg class="cross" viewBox="0 0 10 10"><path d="M1 1L9 9M9 1L1 9"/></svg>
+          </div>
+        </div>
+        <div class="nav">
+          <div class="links"><span>项目</span><span>博客</span><span>关于</span></div>
+          <!-- Matches src/components/Icon/IconGithub.tsx. -->
+          <svg viewBox="0 0 512 512" fill="var(--nav)">
+            <circle cx="256" cy="256" r="256"/>
+            <path d="M320 504a256 256 0 0 1-128 0v-53c-72 16-87-35-87-35q-12-31-29-39-23-16 2-16 26 2 40 27 23 40 75 22 2-17 16-35C152 368 92 346 92 244q0-43 26-71-10-32 2-70 22-7 72 28 64-19 128 0 49-35 71-28 13 38 3 70 26 28 26 71c0 102-60 124-118 131q18 16 18 49Z" fill="var(--surface)"/>
+          </svg>
+        </div>
+      </div>
+    </dialog>
+    <dialog class="compare-sheet" aria-labelledby="comparison-title">
+      <div class="heading">
+        <h2 id="comparison-title">墨逗 · 原版对照</h2>
+        <button class="close" aria-label="关闭对照" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M6 18L18 6"/></svg>
+        </button>
+      </div>
+      <div class="pair">
+        <figure>
+          <figcaption>
+            <span>原版墨逗</span>
+            <select id="reference" aria-label="选择对照版本" hidden>
+              <option value="draft">抱月初稿</option>
+              <option value="original">原版墨逗</option>
+            </select>
+          </figcaption>
+          <div class="miniatures" aria-label="原版头像 32 和 16 像素"></div>
+        </figure>
+        <figure>
+          <figcaption></figcaption>
+          <div class="miniatures" aria-label="新方案 32 和 16 像素"></div>
+        </figure>
+      </div>
+      <div class="paging">
+        <button class="step" aria-label="上一个造型">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6L8 12L14 18"/></svg>
+        </button>
+        <span id="position"></span>
+        <button class="step" aria-label="下一个造型">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6L16 12L10 18"/></svg>
+        </button>
+      </div>
+    </dialog>
+  </main>
+
+  <template id="moon-draft">
+    <svg class="ink-cat dark-ink" data-name="抱月初稿" viewBox="0 0 100 100">
+      <path d="M10 42L12 9Q14 3 19 7L35 19L54 12Q59 10 58 17L57 28C55 46 32 54 19 42C16 83 71 83 71 50Q71 39 63 33L66 16C107 32 97 94 52 94Q7 94 10 42Z"/>
+      <path stroke="white" stroke-linecap="round" stroke-width="4" fill="none" d="M17 31Q21 38 26 31M35 33Q40 40 45 33"/>
+      <circle class="mint" cx="49" cy="57" r="8.2"/>
+    </svg>
+  </template>
+
+  <template id="cats">
+    <svg class="ink-cat dark-ink" data-name="小逗号" viewBox="0 0 100 100"
+         data-story="右边的脸颊向下一勾，猫脸就成了一枚逗号。落在旁边的绿点来自 del.wang。">
+      <path d="M11 43L14 13Q15 6 21 10L39 22Q49 19 61 20L78 7Q83 3 85 10C96 51 87 83 47 93Q41 94 45 89Q57 80 59 70C27 77 7 65 11 43Z"/>
+      <g class="blink" fill="white" transform="rotate(-6 43 47)">
+        <rect x="27" y="39" width="12" height="19" rx="6"/>
+        <rect x="51" y="39" width="12" height="19" rx="6"/>
+      </g>
+      <circle class="mint" cx="25" cy="84" r="9.5"/>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="顶一下" viewBox="0 0 100 100"
+         data-story="把 del.wang 里的点放在两耳之间。眼睛悄悄往上瞟，怕它滚下来。">
+      <path d="M8 57L12 22Q13 14 19 19L38 36Q50 40 62 36L81 19Q87 14 88 22L92 57C98 101 2 101 8 57Z"/>
+      <circle class="mint" cx="50" cy="19" r="12.5"/>
+      <g class="blink">
+        <g fill="white">
+          <ellipse cx="33.5" cy="58" rx="12" ry="14"/>
+          <ellipse cx="66.5" cy="58" rx="12" ry="14"/>
+        </g>
+        <circle cx="36" cy="53.5" r="6.3"/>
+        <circle cx="64" cy="53.5" r="6.3"/>
+      </g>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="绕个 D" viewBox="0 0 100 100"
+         data-story="尾巴绕过头顶，先一步把球圈住。沿着猫背和尾巴读过去，正好是 Del 的 D。">
+      <path d="M8 77V34Q8 27 14 31L27 41L39 31Q45 27 45 34V55Q45 68 25 69V75C87 82 90 22 43 22H19C8 22 8 6 19 6H46C109 6 111 93 46 93H24Q8 93 8 77Z"/>
+      <g class="blink" fill="white"><ellipse cx="21" cy="53" rx="4.5" ry="7"/><ellipse cx="35" cy="53" rx="4.5" ry="7"/></g>
+      <circle class="mint" cx="60" cy="50" r="9"/>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="偷看" viewBox="0 0 100 100"
+         data-story="脑袋一歪，两只爪子扒在边上。那道斜边沿用了签名里 D 的起笔角度。">
+      <g transform="rotate(22 58 50)">
+        <path d="M64 9V91L23 86Q15 85 19 79L29 58V42L19 22Q15 15 23 14Z"/>
+        <g class="blink" fill="white"><ellipse cx="49" cy="38" rx="9" ry="6"/><ellipse cx="49" cy="62" rx="9" ry="6"/></g>
+        <rect x="71" y="23" width="15" height="23" rx="7.5"/>
+        <rect x="71" y="57" width="15" height="23" rx="7.5"/>
+      </g>
+      <circle class="mint" cx="11" cy="41" r="9.8"/>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="借顶帽" viewBox="0 0 100 100"
+         data-story="从阿戴那里借来的签名帽。帽檐压住一只耳朵，另一只坚持要露在外面。">
+      <path d="M11 55L16 17Q17 10 23 15L42 33L78 36L87 59C94 99 6 99 11 55Z"/>
+      <g class="blink" fill="white">
+        <ellipse cx="44" cy="64" rx="6" ry="9.5"/>
+        <ellipse cx="69" cy="61" rx="6" ry="9.5"/>
+      </g>
+      <g class="cap">
+        <path fill="#3195ff" d="M28 49C26 8 75 0 83 31C98 30 101 42 88 42Z"/>
+        <path fill="white" fill-rule="evenodd" d="M53 20Q56 15 59 19L58 22Q75 25 64 33Q56 39 44 40L50 26H45L46 22H52ZM56 27L53 34Q69 28 56 27Z"/>
+      </g>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="伸懒腰" viewBox="0 0 100 100"
+         data-story="尾巴已经醒了，前半身还想再趴五分钟。弓起的背连着高高翘起的尾巴。">
+      <path d="M6 51L8 30Q9 24 14 28L25 36L36 27Q41 24 42 30L43 43C62 43 60 26 78 30Q88 27 81 21C68 11 84 4 92 15Q102 29 89 40L90 67C90 81 74 80 74 67L73 60Q64 69 46 70L37 81Q29 89 23 79L21 69Q6 66 6 51Z"/>
+      <g class="blink" fill="white"><ellipse cx="16" cy="52" rx="4.5" ry="7"/><ellipse cx="30" cy="52" rx="4.5" ry="7"/></g>
+      <circle class="mint" cx="11" cy="84" r="9"/>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="叼走了" viewBox="0 0 100 100"
+         data-story="留住原版的小尖牙。一眨眼的工夫，绿点就被叼走了。">
+      <g transform="rotate(-10 50 50)">
+        <path d="M9 46L12 13Q13 6 20 10L40 23Q50 21 60 23L80 10Q87 6 88 13L91 46C99 93 1 93 9 46Z"/>
+        <ellipse class="blink" cx="30" cy="49" rx="8" ry="11" fill="white"/>
+        <path d="M73 42L61 49L73 53" fill="none" stroke="white" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle class="mint" cx="44" cy="79" r="15"/>
+        <path fill="white" d="M32 63H43L37 72Z"/>
+      </g>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="抱月" data-draft="moon-draft" viewBox="0 0 100 100"
+         data-story="墨逗闭着眼，蓬松的大尾巴一直绕到耳后。怀里刚好空出一弯月牙。">
+      <path fill-rule="evenodd" d="M10 42L12 9Q14 3 19 7L35 19L54 12Q59 10 58 17L58 18C106 30 98 94 52 94Q7 94 10 42ZM19 42C16 83 71 83 71 50C71 37 65 28 57.5 24L57 28C55 46 32 54 19 42Z"/>
+      <path stroke="white" stroke-linecap="round" stroke-width="4" fill="none" d="M17 31Q21 38 26 31M35 33Q40 40 45 33"/>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="像素步" viewBox="0 0 16 16"
+         data-story="把墨逗画进 16 × 16 的网格。尾巴折两次，脚下留一格，像刚迈出一步。">
+      <path d="M1 3H3V4H4V5H7V4H8V3H10V7H12V4H13V2H15V8H14V12H13V14H11V12H7V14H5V11H2V10H1Z"/>
+      <path class="blink" fill="white" d="M2 7H4V9H2ZM6 7H8V9H6Z"/>
+      <path class="mint" d="M1 12H4V15H1Z"/>
+    </svg>
+
+    <svg class="ink-cat dark-ink" data-name="停笔" viewBox="0 0 100 100"
+         data-story="从侧面看，猫背和尾巴连成一个笔钩。笔停下来，鼻尖前还悬着一颗绿点。">
+      <path d="M32 45Q32 39 37 33L32 11Q32 5 38 9L52 18L67 9Q73 5 73 13L72 32Q106 65 79 87Q61 103 21 87C0 79 4 65 17 69Q35 76 49 68L48 57Q34 54 32 45Z"/>
+      <ellipse cx="48" cy="38" rx="6" ry="9" fill="white"/>
+      <circle class="mint" cx="15" cy="47" r="10"/>
+    </svg>
+  </template>
+
+  <template id="rabbits-otters">
+    <svg data-name="蓝帽兔" data-animal="白兔" viewBox="0 0 128 128"
+         data-story="阿戴的帽子要给两只兔耳朵留位置。帽檐朝右，露出一个从你手写签名里取出来的 D。"
+         fill="#fffefa" stroke="#162741" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M43 62C-1 33 6 -6 29 9C38 15 46 31 49 44Q46 3 61 4C76 4 80 21 70 50Z"/>
+      <path d="M23 76C19 49 43 44 69 44C96 44 106 66 106 81C119 111 94 120 65 120C28 120 8 104 23 76Z"/>
+      <g class="blink" fill="#162741" stroke="none">
+        <ellipse cx="59" cy="87" rx="5.4" ry="8.2"/>
+        <ellipse cx="92" cy="84" rx="5.4" ry="8.2"/>
+      </g>
+      <path d="M70 95Q76 103 82 94" fill="none" stroke-width="4"/>
+      <path stroke="#ffaa87" stroke-width="7" d="M39 97H46"/>
+      <g class="cap">
+        <path fill="#349aff" d="M18 77Q23 34 58 35Q85 34 95 54C116 49 126 58 118 63Q67 65 18 77Z"/>
+        <path d="M63 68Q78 57 97 54" fill="none"/>
+        <path fill="white" stroke="none" transform="translate(41 40) rotate(-8 14 14) scale(.29)" fill-rule="evenodd"
+              d="M47 7C50 2 55 3 56 9Q57 13 54 20C76 24 94 33 94 47C94 66 56 84 19 91C11 93 3 89 8 83C13 76 22 51 32 31Q23 30 9 32C4 33 6 24 12 21C18 18 30 18 38 18ZM48 32Q37 55 27 76C47 70 71 61 79 49C84 41 67 35 48 32Z"/>
+      </g>
+    </svg>
+
+    <svg data-name="墨兔" class="dark-ink" data-animal="黑兔" viewBox="0 0 100 100"
+         data-story="保留墨逗的黑色剪影，换成你的生肖兔。绿点这次成了一跳一跳的绒球尾巴。"
+         fill="#17181d">
+      <path d="M53 38C27 22 27 1 42 8Q52 12 67 34C105 34 106 76 75 74C76 86 95 92 72 91L21 90C11 90 12 81 24 78C22 60 30 51 45 47C10 48 1 29 15 27Q28 25 53 38Z"/>
+      <ellipse class="blink" cx="78" cy="52" rx="5.6" ry="7.6" fill="white"/>
+      <circle fill="#12c688" cx="11.5" cy="64" r="8.5"/>
+    </svg>
+
+    <svg data-name="折一耳" data-animal="垂耳兔" viewBox="0 0 128 128"
+         data-story="一只耳朵想站直，另一只却耷拉下来。脑袋微微一歪，像刚听到有人叫自己的名字。"
+         fill="#ff9563" stroke="#472133" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(7 64 65)">
+        <path d="M29 66C4 -3 51 -8 57 44Q67 42 76 43C86 39 114 47 116 83C117 109 95 118 64 118C21 118 1 100 29 66Z"/>
+        <path stroke="none" fill="#ffeedb" d="M21 87C27 60 54 61 66 69C82 58 106 69 112 87C114 124 11 128 21 87Z"/>
+        <path d="M75 54C91 15 133 42 114 74C109 83 96 83 88 62"/>
+        <g stroke="none" class="blink" fill="#472133">
+          <ellipse cx="41" cy="84" rx="5.4" ry="8.2"/>
+          <ellipse cx="83" cy="84" rx="5.4" ry="8.2"/>
+        </g>
+        <path d="M57 89H67L62 94Z"/>
+        <path fill="none" stroke="#ffdbb3" stroke-width="7" d="M39 30L42 46"/>
+      </g>
+    </svg>
+
+    <svg data-name="栗色捧捧" data-animal="海獭" data-crop="18 -4 118 118" viewBox="0 0 160 160"
+         data-story="换回栗棕色的毛和奶油色的脸颊。还是那只喜欢看星星的小海獭，把今晚最亮的一颗捞到怀里。"
+         fill="#ac7147" stroke="#3b241b" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+      <g class="body">
+        <path d="M97 119C150 145 149 84 154 106C162 147 119 154 89 139Z" fill="#815032"/>
+        <path d="M53 79C34 109 43 148 87 147C122 148 132 121 111 79Z"/>
+        <path fill="#ffe8c5" stroke="none" d="M57 86C39 112 62 143 83 143C114 143 99 97 89 86Z"/>
+      </g>
+      <g transform="rotate(-11 78 55)">
+        <circle cx="39" cy="34" r="13"/>
+        <circle cx="116" cy="34" r="13"/>
+        <path d="M30 55C35 23 57 14 78 14C103 14 122 25 126 56C134 87 105 96 78 96C43 96 23 82 30 55Z"/>
+        <path fill="#ffe8c5" stroke="none" d="M34 61C38 39 51 36 65 43C82 49 94 33 111 52C138 78 105 94 78 93C55 93 26 85 34 61Z"/>
+        <path stroke="none" fill="#3b241b" d="M57 51Q64 47 73 51Q79 57 65 64Q51 58 57 51Z"/>
+        <path d="M65 62Q65 74 55 66M65 62Q66 74 76 66" fill="none" stroke-width="4.4"/>
+        <g class="blink" fill="#3b241b" stroke="none">
+          <ellipse cx="46" cy="52" rx="4.8" ry="6.6"/>
+          <ellipse cx="88" cy="52" rx="4.8" ry="6.6"/>
+        </g>
+        <path d="M39 66L21 64M40 74L24 79M105 65L125 61M105 73L126 78" stroke-width="3.7"/>
+      </g>
+      <g class="body">
+        <path fill="#ffcf34" d="M65 87Q68 82 72 87L82 100L98 102Q105 103 100 109L91 119L95 135Q96 141 90 139L74 134L59 143Q53 146 53 139L52 123L38 113Q32 108 40 106L57 101Z"/>
+        <path d="M36 98C45 92 58 112 49 119C40 127 23 107 36 98ZM113 112C105 123 89 129 86 119C83 108 99 100 105 100"/>
+        <path d="M42 146C34 141 32 125 43 125Q52 124 60 140C66 153 50 152 42 146ZM90 147C82 138 94 125 104 124C118 123 113 141 105 146Z"/>
+      </g>
+    </svg>
+
+    <svg data-name="漂一会儿" data-animal="海獭" viewBox="0 0 128 128"
+         data-story="翻个身，手搭在肚皮上，让水带着自己走。两只脚丫从水面冒出来，谁也别叫醒它。"
+         fill="#77442c" stroke="#37231e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M29 56C2 79 36 126 89 111C121 105 122 74 108 66C94 60 76 79 71 52Z"/>
+      <path d="M46 72C43 87 59 100 76 100Q97 99 98 83C96 66 64 64 46 72Z" fill="#efbf87" stroke="none"/>
+      <g transform="rotate(-13 48 43)">
+        <circle cx="17" cy="30" r="10"/>
+        <circle cx="79" cy="30" r="10"/>
+        <path d="M11 45C13 5 84 6 86 45C90 87 7 84 11 45Z"/>
+        <path stroke="none" fill="#ffe6bd" d="M14 47Q19 26 48 33C62 29 77 30 83 48C84 82 11 82 14 47Z"/>
+        <path d="M25 44Q29 49 34 44M61 44Q66 49 70 44M43 56Q48 61 53 56" fill="none" stroke-width="4.5"/>
+        <ellipse fill="#37231e" cx="48" cy="45" rx="5.7" ry="3.5"/>
+      </g>
+      <path d="M39 87C54 99 69 84 56 79L51 78M60 83C64 91 80 83 74 76Q71 73 67 74"/>
+      <path d="M84 96C77 80 90 73 96 89M104 87C103 69 119 74 116 90" fill="#4c2c21"/>
+      <path fill="none" stroke="#519aff" d="M9 101Q19 97 28 101M47 113Q68 119 88 113M104 106L119 105" />
+    </svg>
+
+    <svg data-name="小栗" data-animal="水獭" viewBox="0 0 100 100"
+         data-story="圆耳朵、奶油色的脸颊和一颗大鼻头。鼻尖下的笑弧，偷偷写了一个 Wang 的 W。"
+         fill="#663b29">
+      <circle cx="17" cy="34" r="12"/>
+      <circle cx="83" cy="34" r="12"/>
+      <path d="M7 60C7 -1 93 -1 93 60C93 103 7 103 7 60Z"/>
+      <path fill="#ffddaa" d="M10 65C11 38 28 30 50 38C72 30 89 38 90 65Q89 86 50 87Q11 85 10 65Z"/>
+      <g fill="#301d19">
+        <g class="blink">
+          <ellipse cx="28" cy="48" rx="5.3" ry="6.8"/>
+          <ellipse cx="72" cy="48" rx="5.3" ry="6.8"/>
+        </g>
+        <path d="M39 55C39 46 61 46 61 55C61 66 39 66 39 55Z"/>
+      </g>
+      <path d="M37 66Q41 76 50 65Q59 76 63 66M50 58V64" fill="none" stroke="#301d19" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M17 60L4 58M18 67L6 71M83 60L96 58M82 67L94 71" fill="none" stroke="#663b29" stroke-width="4.4" stroke-linecap="round"/>
+    </svg>
+  </template>
+
+  <!-- A single drawing supplies the full character and its compact navigation version. -->
+  <template id="mascots">
+    <svg data-name="王小虎" data-animal="虎崽" data-crop="8 1 144 144" viewBox="0 0 160 160"
+         data-story="探头、眨眼，再把两只爪子搭上来。额头的三道虎纹连成了你的姓，连自我介绍都省了。"
+         stroke="#251c1a" stroke-width="6" fill="#ffab21" stroke-linecap="round" stroke-linejoin="round">
+      <g transform="rotate(-6 80 80)">
+        <path d="M20 62C-8 14 47 6 57 36M104 35C117 4 161 21 140 64"/>
+        <path fill="#34211b" stroke="none" d="M24 52C13 30 39 24 46 41ZM116 42C123 22 147 35 135 54Z"/>
+        <path d="M18 71C23 39 44 25 80 25S137 41 142 73C158 115 124 130 81 130C32 130 3 113 18 71Z"/>
+        <path stroke="none" fill="#fff5df" d="M19 97C28 91 44 97 52 90C59 82 69 80 79 85Q96 77 109 90C118 98 134 91 142 97C138 119 114 127 80 127S22 118 19 97Z"/>
+        <path stroke="none" fill="#251c1a" d="M17 65Q49 77 15 77ZM14 85Q47 90 14 96ZM142 64Q111 76 145 76ZM145 84Q113 92 145 95Z"/>
+        <path fill="none" stroke-width="7" d="M65 38H94M69 50H90M64 62H95M80 38V62"/>
+        <g fill="#251c1a" stroke="none">
+          <g class="blink"><ellipse cx="50" cy="77" rx="7" ry="10"/>
+          <circle fill="white" cx="52" cy="73" r="2.5"/></g>
+          <path d="M111 66C104 68 98 75 99 79Q100 82 104 82L116 83Q123 82 119 77L110 75L116 70Q117 65 111 66Z"/>
+          <path d="M71 84Q80 81 89 84Q92 87 82 93Q79 95 76 92Q67 86 71 84Z"/>
+          <path d="M65 98Q79 104 95 97C92 119 69 119 65 98Z"/>
+          <path fill="#ff6759" d="M72 107Q79 102 88 106Q80 116 72 107Z"/>
+        </g>
+        <path stroke-width="4.7" fill="none" d="M80 91V96Q69 105 60 96M80 96Q91 105 100 95"/>
+        <path stroke="#ff7645" stroke-width="7.5" d="M39 94H47M114 94H122"/>
+      </g>
+      <g class="body">
+        <path d="M23 134C20 103 64 105 62 134C62 151 23 152 23 134ZM102 131C100 103 141 102 141 131C140 148 103 147 102 131Z"/>
+        <path stroke-width="4.5" d="M36 145V136M49 145V136M115 142V133M128 142V133"/>
+      </g>
+    </svg>
+
+    <svg data-name="墨逗" data-animal="黑猫" data-crop="0 34 116 116" viewBox="0 0 160 160"
+         data-story="把 del.wang 的那颗点丢给它。小黑猫压低身子，尾巴蓄势卷成 D，眼里只剩下那一点绿。"
+         fill="#18191f">
+      <g class="body">
+        <path d="M97 120C158 110 156 19 72 26C53 27 43 9 64 7C172 -1 187 131 106 137Z"/>
+        <path d="M54 118C65 63 93 49 117 69C135 83 132 117 121 125C142 134 129 146 114 143L91 139L45 147Q22 148 35 128Z"/>
+        <path fill="#3adc95" d="M48 127L78 86L104 98Q101 123 86 131L60 137Z"/>
+        <path d="M81 126C100 119 102 132 94 140Q82 151 66 149Q52 146 56 136Z"/>
+      </g>
+      <g transform="rotate(-8 57 90)">
+        <path d="M10 90L14 51Q17 40 26 47L47 64Q56 61 67 64L91 45Q98 39 101 52L105 93C111 144 0 141 10 90Z"/>
+        <g class="blink"><g fill="white">
+          <ellipse cx="32" cy="94" rx="13.5" ry="16.5"/>
+          <ellipse cx="72" cy="94" rx="13.5" ry="16.5"/>
+        </g>
+        <circle cx="28.5" cy="99" r="7.5"/>
+        <circle cx="68.5" cy="99" r="7.5"/></g>
+        <path fill="#fff" d="M46 114L53 113L49 121Z"/>
+        <path d="M14 103L3 102M15 109L5 113M95 103L110 101M95 110L106 114" fill="none" stroke="#18191f" stroke-width="4.8" stroke-linecap="round"/>
+      </g>
+      <circle fill="#12bf7b" class="dot" cx="14" cy="140" r="8"/>
+    </svg>
+
+    <svg data-name="捧捧" data-animal="海獭" data-crop="18 -4 118 118" viewBox="0 0 160 160"
+         data-story="跑完步，你躺在草地上看星星。小海獭也喜欢仰着看天，只是它真的捞到了一颗。"
+         fill="#43d6b1" stroke="#123936" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round">
+      <g class="body">
+        <path d="M97 119C150 145 149 84 154 106C162 147 119 154 89 139Z" fill="#18ac94"/>
+        <path d="M53 79C34 109 43 148 87 147C122 148 132 121 111 79Z"/>
+        <path fill="#fff8dc" stroke="none" d="M57 86C39 112 62 143 83 143C114 143 99 97 89 86Z"/>
+      </g>
+      <g transform="rotate(-11 78 55)">
+        <circle cx="39" cy="34" r="13"/>
+        <circle cx="116" cy="34" r="13"/>
+        <path d="M30 55C35 23 57 14 78 14C103 14 122 25 126 56C134 87 105 96 78 96C43 96 23 82 30 55Z"/>
+        <path fill="#fff8dc" stroke="none" d="M34 61C38 39 51 36 65 43C82 49 94 33 111 52C138 78 105 94 78 93C55 93 26 85 34 61Z"/>
+        <path stroke="none" fill="#123936" d="M57 51Q64 47 73 51Q79 57 65 64Q51 58 57 51Z"/>
+        <path d="M65 62Q65 74 55 66M65 62Q66 74 76 66" fill="none" stroke-width="4.4"/>
+        <g class="blink" fill="#123936" stroke="none">
+          <ellipse cx="46" cy="52" rx="4.8" ry="6.6"/>
+          <ellipse cx="88" cy="52" rx="4.8" ry="6.6"/>
+        </g>
+        <path d="M39 66L21 64M40 74L24 79M105 65L125 61M105 73L126 78" stroke-width="3.7"/>
+      </g>
+      <g class="body">
+        <path fill="#ffcf34" d="M65 87Q68 82 72 87L82 100L98 102Q105 103 100 109L91 119L95 135Q96 141 90 139L74 134L59 143Q53 146 53 139L52 123L38 113Q32 108 40 106L57 101Z"/>
+        <path d="M36 98C45 92 58 112 49 119C40 127 23 107 36 98ZM113 112C105 123 89 129 86 119C83 108 99 100 105 100"/>
+        <path d="M42 146C34 141 32 125 43 125Q52 124 60 140C66 153 50 152 42 146ZM90 147C82 138 94 125 104 124C118 123 113 141 105 146Z"/>
+      </g>
+    </svg>
+
+    <svg data-name="逆风" data-animal="长耳兔" data-crop="33 -8 123 123" viewBox="0 0 160 160"
+         data-story="骑车时想再快一点，跑步时也一样。风把一对长耳朵吹向身后，一长一短，像你签名里飞出去的两笔。"
+         fill="#fffcf4" stroke="#263eac" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <g class="body">
+        <path fill="#ff5625" d="M80 86C61 108 24 70 4 99L22 100L17 112Q58 98 71 118Z"/>
+        <circle cx="38" cy="120" r="11"/>
+        <path d="M75 89L41 116C11 117 14 138 29 138Q48 138 64 128L101 119Q121 140 132 123C137 110 120 100 105 93Z"/>
+        <path d="M53 115C37 125 62 151 74 146C87 136 74 130 71 123"/>
+        <path d="M108 98Q144 79 147 99Q148 115 118 116"/>
+        <path fill="#ff5625" d="M69 76Q56 82 66 95Q78 107 108 106C118 104 116 92 114 90Z"/>
+      </g>
+      <path class="body" d="M80 80C54 87 13 70 17 56Q21 43 62 57C25 42 4 24 14 14Q24 1 81 39C123 21 141 42 147 64C159 101 87 104 80 80Z"/>
+      <path class="icon-only" d="M78 83C45 84 31 63 38 55Q44 48 72 58C51 33 49 14 56 11Q64 6 88 38C134 18 150 57 147 73C142 100 98 104 78 83Z"/>
+      <path class="body" d="M80 80Q63 68 76 49"/>
+      <path class="body" fill="#ffbfb1" stroke="none" d="M25 20Q43 21 68 44Q38 34 25 20Z"/>
+      <g fill="#263eac" stroke="none" transform="rotate(-11 117 65)">
+        <g class="blink"><ellipse cx="104" cy="63" rx="5.5" ry="8.2"/>
+        <ellipse cx="134" cy="63" rx="4.8" ry="8"/></g>
+        <path d="M116 67Q124 65 127 67Q125 78 116 67Z"/>
+        <path fill="#ff8159" d="M87 75Q91 69 100 73Q101 79 89 79Z"/>
+      </g>
+    </svg>
+
+    <svg data-name="慢半拍" data-animal="水豚" data-crop="6 -6 145 145" viewBox="0 0 160 160"
+         data-story="戴上耳机，外界的消息一律晚半拍。细长的眼睛和方方的大鼻子，让人分不清它在想事还是在打盹。"
+         fill="#df9a57" stroke="#3a241e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+      <g class="body">
+        <path d="M19 118Q23 76 64 74C100 69 120 90 125 117Q132 139 107 139H39Q15 139 19 118Z"/>
+        <path class="capybara-feet" fill="#73412f" d="M29 131Q36 124 53 138L49 146H33ZM101 138Q106 122 125 135V146H103Z"/>
+      </g>
+      <path fill="#ffb620" d="M22 69C24 1 110-6 122 48L109 69L38 77Z"/>
+      <path d="M28 82C32 42 54 29 88 33C116 35 129 46 136 73Q163 113 111 116L65 115C40 114 25 105 28 82Z"/>
+      <path fill="#965733" stroke="none" d="M103 112C81 109 89 68 118 69C145 70 156 115 115 113Z"/>
+      <path d="M51 47C42 33 57 20 66 40"/>
+      <path d="M73 63H88M111 61H122M108 84L111 81M130 84L127 81" stroke-width="6.5"/>
+      <path d="M113 104H136" stroke-width="5"/>
+      <path fill="#ffd32c" d="M24 70L28 53C30 48 44 43 47 51L49 71Z"/>
+      <rect x="15" y="61" width="41" height="48" rx="17" fill="#ffcf23" transform="rotate(9 36 85)"/>
+      <path d="M35 78L33 92" stroke-width="7"/>
+    </svg>
+
+    <svg data-name="卷尾" data-animal="赤狐" data-crop="-1 -3 128 128" viewBox="0 0 160 160"
+         data-story="尾巴绕出一个大写 D，刚好够它把自己藏进去。白天睡饱了，晚上再出来写代码。"
+         fill="#ff5a1d" stroke="#5c221b" stroke-width="5.3" stroke-linecap="round" stroke-linejoin="round">
+      <path class="body" d="M18 110C18 76 54 28 96 28C138 28 161 60 148 106Q126 144 70 129Z"/>
+      <g transform="rotate(-10 63 65)">
+        <path d="M21 72Q12 16 19 14Q25 11 53 40Q63 38 75 40Q104 13 109 15Q115 19 106 70L114 85Q98 106 64 119Q26 106 10 86Z"/>
+        <path stroke="none" fill="#972513" d="M28 32L46 48Q39 51 32 61ZM100 32L95 59Q88 51 82 47Z"/>
+        <path stroke="none" fill="#fff4db" d="M14 86C26 78 49 81 63 94C77 80 97 78 110 85Q93 104 64 116Q31 104 14 86Z"/>
+        <path d="M29 71Q37 81 47 71M77 71Q84 81 94 71" stroke-width="6" fill="none"/>
+        <path fill="#41191a" stroke="none" d="M55 94C52 86 76 86 71 94Q64 106 55 94Z"/>
+      </g>
+      <g class="body">
+        <path d="M132 70C116 114 53 109 10 110C36 161 138 155 149 102"/>
+        <path fill="#ffeed7" stroke="none" d="M15 113Q66 113 86 109L74 122L99 119L86 133L100 133C68 150 29 133 15 113Z"/>
+      </g>
+    </svg>
+
+    <svg data-name="小呱" data-animal="树蛙" data-crop="4 -8 139 139" viewBox="0 0 160 160"
+         data-story="每个进首页的人，它都想先打声招呼。眼睛还在左顾右盼，手已经举得老高了。"
+         fill="#a4e632" stroke="#173327" stroke-width="5.7" stroke-linejoin="round" stroke-linecap="round">
+      <g class="body">
+        <path d="M41 96C3 91 2 117 25 130L17 140L60 139H123Q135 138 119 128C151 98 113 88 100 93Z"/>
+        <path d="M33 94C14 162 132 158 111 93Z"/>
+        <path fill="#fff7cd" stroke="none" d="M44 101C27 144 114 158 99 101Z"/>
+
+        <path d="M32 99C29 117 27 127 32 135C27 147 44 147 45 137Q51 149 57 139Q65 130 51 126L54 108"/>
+      </g>
+      <g class="frog"><path d="M19 59C8 21 47 4 70 30Q75 29 82 30C102 2 141 24 129 59Q143 69 137 84C129 110 27 113 12 88C5 77 8 66 19 59Z"/>
+      <g fill="#fff">
+        <circle cx="44" cy="44" r="19"/>
+        <circle cx="105" cy="44" r="19"/>
+      </g>
+      <g fill="#173327" stroke="none">
+        <circle cx="49" cy="41" r="9"/>
+        <circle cx="110" cy="41" r="9"/>
+        <path d="M39 76Q73 82 107 70C107 96 53 105 39 76Z"/>
+        <path fill="#ff6762" d="M58 88Q71 78 85 87Q74 94 58 88Z"/>
+      </g>
+      <path stroke="#ff9051" stroke-width="7.2" d="M23 75H30M119 70H125"/>
+    </g>
+      <path class="body wave" d="M99 104Q102 120 120 109L138 89C164 82 153 68 143 76C164 50 148 46 138 64C145 32 126 39 127 61C109 45 106 56 117 72L108 83" />
+    </svg>
+
+    <svg data-name="蓝扑扑" data-animal="飞鱼" data-crop="0 7 156 156" viewBox="0 0 160 160"
+         data-story="从你做的播放器「飞鱼」里飞了出来。鱼鳍像只小翅膀，张嘴一笑，露出一颗白牙。"
+         fill="#3063fa">
+      <path d="M65 66C66 49 46 41 51 32C55 23 82 29 95 44ZM91 118Q74 140 60 137C53 134 64 120 58 112Z" fill="#143cbb"/>
+      <path d="M46 90C60 58 85 29 119 34C149 39 161 74 142 100C123 128 78 137 44 116C35 143 3 146 6 135Q10 118 24 107C3 103 0 75 9 76Q28 75 46 90Z"/>
+      <path fill="#85dbff" d="M52 113C92 113 126 65 146 67C149 110 93 138 52 113Z"/>
+      <path fill="#3063fa" d="M42 89C7 81 5 49 13 45Q17 43 26 49C22 30 30 25 42 39Q48 23 63 48Q73 62 74 78Z"/>
+      <path fill="#fcfbf4" d="M68 89C55 95 22 80 20 58Q18 52 26 55L40 62C16 23 47 42 52 56C48 25 80 56 76 77Z"/>
+      <path d="M38 86C60 101 80 90 79 73" stroke="#1f42bb" fill="none" stroke-width="6" stroke-linecap="round"/>
+      <g class="blink"><ellipse cx="101" cy="63" rx="8" ry="11" fill="#111d43" transform="rotate(-16 101 63)"/>
+      <circle cx="103" cy="59" r="2.5" fill="#fff"/></g>
+      <path fill="none" stroke="#111d43" stroke-linecap="round" stroke-width="6" d="M126 58Q128 49 137 52"/>
+      <path fill="#10204a" d="M105 82Q127 79 149 61Q155 88 135 99Q120 106 105 82Z"/>
+      <path fill="#fff" d="M124 74L128 83Q137 81 135 68Z"/>
+      <path fill="#ff7f7c" d="M122 95Q130 85 141 90Q135 99 122 95Z"/>
+      <path class="body" d="M113 21L114 10M131 23L140 13" fill="none" stroke="#43b6ff" stroke-width="7" stroke-linecap="round"/>
+    </svg>
+
+    <svg data-name="小分叉" data-animal="六角恐龙" data-crop="0 -14 160 160" viewBox="0 0 160 160"
+         data-story="脑袋两边各冒出三个分支，像你同时开了好几个小项目。想到好主意的时候，六根小鳃一起翘。"
+         fill="#ffc3d8" stroke="#671d44" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+      <g class="body">
+        <path fill="#ff6b9e" d="M97 119Q124 135 139 99C148 78 174 140 107 144Z"/>
+        <path d="M141 120C132 129 118 132 110 126L102 86H49C25 118 47 139 73 143Q105 149 120 137"/>
+        <path fill="#fff2dc" stroke="none" d="M53 99C42 125 70 143 97 141Q80 126 81 100Z"/>
+        <path d="M47 98Q13 95 23 111Q29 121 45 116M58 132C40 148 69 158 74 141M94 131C86 163 112 149 112 138"/>
+      </g>
+      <g transform="rotate(-6 80 70)">
+        <path fill="#ff6692" d="M45 45C15 5 5 26 31 52C-4 36-1 71 29 67C-7 89 27 99 49 76ZM111 43C141 4 155 25 128 51C166 32 164 66 132 66C168 87 132 99 111 77Z"/>
+        <path d="M29 65C31 46 46 29 81 30C115 30 131 47 132 72C139 116 26 117 29 65Z"/>
+        <g stroke="none" fill="#671d44"><g class="blink">
+          <ellipse cx="50" cy="65" rx="6" ry="8"/>
+          <ellipse cx="102" cy="65" rx="6" ry="8"/>
+          </g><path fill="#ff81a2" d="M38 80Q44 73 55 78Q58 85 48 85Q40 85 38 80ZM95 82Q98 75 111 79Q116 86 103 86Q98 86 95 82Z"/>
+        </g>
+        <path fill="none" d="M63 69Q77 81 89 69" stroke-width="5.4"/>
+      </g>
+      <path class="body" d="M79 105C59 116 88 136 97 110"/>
+    </svg>
+
+    <svg data-name="阿戴" data-animal="白鸭" data-crop="25 -11 132 132" viewBox="0 0 160 160"
+         data-story="总把帽檐压得低低的，走路却很神气。你在帽子上签了个 D，它就戴着这顶帽子到处跑。"
+         stroke="#13243c" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round" fill="#fffcf5">
+      <g class="body">
+        <path class="duck-feet" d="M74 124L56 144H72M106 122L126 142L140 134" fill="none" stroke-width="9"/>
+        <path d="M53 81C53 105 28 101 19 96C11 93 20 139 70 137C105 137 136 113 103 83Z"/>
+        <path d="M80 107Q49 131 39 113Q35 106 54 98"/>
+        <path d="M60 92Q83 110 111 94" stroke="#1583e8" stroke-width="10"/>
+      </g>
+      <path d="M46 46C39 64 24 98 85 99Q135 99 132 61Q131 18 71 29Z"/>
+      <g class="blink" fill="#13243c" stroke="none">
+        <ellipse cx="82" cy="66" rx="5.3" ry="7.1"/>
+        <ellipse cx="115" cy="61" rx="4.6" ry="6.7"/>
+      </g>
+      <path d="M93 75C99 69 108 69 118 73C129 77 135 70 143 72C153 79 138 94 116 96C96 98 79 83 93 75Z" fill="#ffac26"/>
+      <path fill="none" d="M110 81Q130 86 145 75" stroke-width="4"/>
+      <g class="cap"><path fill="#39a1ff" d="M37 63C31 40 48 14 76 13C98 11 113 19 122 35Q89 55 37 63Z"/>
+      <path fill="#39a1ff" d="M81 52C106 30 138 22 145 35C153 46 120 48 81 52Z"/>
+      <path d="M68 12L74 11" stroke-width="8"/>
+      <path fill="#fff" stroke="#fff" stroke-width="3" transform="translate(58 21) rotate(-12 15 15) scale(.31)" fill-rule="evenodd"
+            d="M47 7C50 2 55 3 56 9Q57 13 54 20C76 24 94 33 94 47C94 66 56 84 19 91C11 93 3 89 8 83C13 76 22 51 32 31Q23 30 9 32C4 33 6 24 12 21C18 18 30 18 38 18ZM48 32Q37 55 27 76C47 70 71 61 79 49C84 41 67 35 48 32Z"/>
+    </g></svg>
+  </template>
+
+  <template id="artwork">
+    <svg data-name="落笔 D" viewBox="0 0 100 100"
+         data-story="保留签名里 D 的斜笔和回锋，把 del.wang 中间的点移到右下角，染成薄荷绿。">
+      <path fill-rule="evenodd" d="M47 7C50 2 55 3 56 9Q57 13 54 20C76 24 94 33 94 47C94 66 56 84 19 91C11 93 3 89 8 83C13 76 22 51 32 31Q23 30 9 32C4 33 6 24 12 21C18 18 30 18 38 18ZM48 32Q37 55 27 76C47 70 71 61 79 49C84 41 67 35 48 32Z"/>
+      <circle cx="80.5" cy="81.5" r="8.5" fill="var(--color, #12b875)"/>
+    </svg>
+
+    <svg data-name="一片薄荷" viewBox="0 0 100 100"
+         data-story="你在《一片树叶的一生》里写过，每个人的细节都独一无二。这片薄荷叶的细节，是藏在叶脉里的手写 D。">
+      <path fill="var(--color, #05a669)" d="M12 70Q0 51 16 32L20 38Q24 18 46 13L46 20Q62 6 89 8C89 24 94 36 86 51L93 50Q89 73 67 79L73 82Q49 96 29 84C73 75 94 40 62 32L68 21L54 31Q45 30 33 34Q41 34 48 37L13 90Q5 88 9 81L16 71ZM57 39Q85 46 31 74Z"/>
+    </svg>
+
+    <svg data-name="合字 DW" viewBox="0 0 100 100"
+         data-story="用一笔连起 Del 和 Wang。D 的圆弧顺势变成 W 的第一笔，底部留一道斜切口，让两个字母都看得清。">
+      <path d="M3 18H21C41 18 50 32 53 46L60 22H72L77 52L83 18H98L82 82H67L63 56L55 82H42L36 51C34 40 28 33 17 33V67Q25 67 31 56L35 77Q28 82 21 82H3Z"/>
+    </svg>
+
+    <svg data-name="王字印" viewBox="0 0 100 100"
+         data-story="给自己的姓刻一枚小印。中间一竖略微向左撇，呼应签名的倾斜角度，右边的印框留出 D 的弧度。">
+      <path fill="var(--color, #e3442a)" fill-rule="evenodd" d="M11 25Q11 12 24 11L53 9C76 8 91 24 92 47L92 57C91 76 78 89 58 90L28 92Q11 93 10 78L9 59ZM26 24Q21 25 22 31L22 35L44 34L43 45L27 46L26 56L42 55L41 68L22 69L22 75Q22 80 29 79L72 77Q80 76 80 66L53 67L54 55L71 54L72 44L55 44L56 33L76 32Q74 22 64 22Z"/>
+    </svg>
+
+    <svg data-name="抬眼" viewBox="0 0 100 100"
+         data-story="取自「关于」页照片里的碎发和黑框眼镜。目光望向右上角，像是又想到了一个好玩的小点子。">
+      <path d="M12 46C6 32 11 22 23 14C21 12 19 9 20 7Q29 11 43 7C61 1 73 8 79 17C92 19 97 35 88 50L81 49Q81 36 67 28Q68 33 72 38Q50 37 40 27Q39 32 45 36Q30 37 24 30Q18 36 20 46Z"/>
+      <path fill-rule="evenodd" d="M6 45Q24 41 41 44Q48 45 50 49Q54 44 60 44Q80 42 94 45V53L90 55C89 69 84 75 71 75Q53 75 53 58Q50 55 47 58C46 71 39 75 28 75C16 75 10 70 10 55L6 53ZM19 52Q16 67 29 67Q40 67 39 53Q31 49 19 52ZM61 53Q60 67 71 67Q84 67 81 52Q69 49 61 53Z"/>
+      <path d="M40 81Q52 87 62 78Q64 77 64 80C62 92 46 96 39 84Q37 81 40 81Z"/>
+      <circle cx="32" cy="57" r="3.7"/>
+      <circle cx="74" cy="57" r="3.7"/>
+    </svg>
+
+    <svg data-name="星野 W" viewBox="0 0 100 100"
+         data-story="跑完步躺在草地上，听心跳，看星星。把签名里的 W 放低，写成夜空下两道起伏的草坡。">
+      <circle class="sky" fill="var(--color, #162444)" cx="50" cy="50" r="46"/>
+      <path fill="var(--cut, #fff)" d="M29 32C34 27 40 33 37 41C30 58 29 70 38 61Q43 56 48 47C51 42 57 44 57 50Q56 68 64 61C73 53 74 40 75 34C76 29 81 29 82 35C84 50 70 76 57 75Q48 75 47 64C36 81 16 80 21 57Q22 48 29 32Z"/>
+      <path fill="var(--cut, #ffdc72)" d="M56 13Q58 25 69 27Q58 29 55 41Q53 29 42 27Q53 25 56 13Z"/>
+      <circle fill="var(--cut, #ffdc72)" cx="39" cy="21" r="2.5"/>
+    </svg>
+
+    <svg data-name="你好，D" viewBox="0 0 100 100"
+         data-story="首页会用不同语言打招呼。给像素 D 加上一双眼睛，让它和绿色光标一起说「你好」。">
+      <path fill-rule="evenodd" d="M7 16H55V24H63V32H71V64H63V72H55V80H7ZM18 30V66H52V58H60V38H52V30Z"/>
+      <path d="M25 39H33V53H25ZM40 39H48V53H40Z"/>
+      <path fill="var(--color, #38b366)" d="M79 16H93V80H79Z"/>
+    </svg>
+
+    <svg data-name="家里的桃" viewBox="0 0 100 100"
+         data-story="给回家帮忙卖桃子的那两个月留个纪念。两瓣桃子拼成一颗心，果肉间的弧线像签名收尾时的回勾。">
+      <path fill="var(--color, #178451)" d="M49 25Q50 3 76 5Q72 26 49 25Z"/>
+      <path fill="var(--color, #ff6548)" d="M49 94C41 89 7 78 6 49C5 27 27 17 44 30C60 42 60 65 48 79Q71 61 57 33C77 19 96 34 94 54C92 75 65 89 49 94Z"/>
+    </svg>
+
+    <svg data-name="骑回家" viewBox="0 0 100 100"
+         data-story="从上海一路骑回山东。用两条曲线绕出 idootop 里相邻的两个 o，也画出了自行车的两个轮子。">
+      <path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="9.5" d="M32 52C21 46 8 54 8 66C8 83 30 87 39 71L59 34H76M42 66L68 53A15 15 0 1 1 62 60"/>
+      <circle fill="var(--color, #ff692b)" r="9" cx="39" cy="25"/>
+    </svg>
+
+    <svg data-name="浮石" viewBox="0 0 100 100"
+         data-story="把首页漂浮的石头切出一个 D。石块向右微倾，左上角分出一小片，像刚刚脱离重力的那一刻。">
+      <path fill="var(--color, #3158ed)" fill-rule="evenodd" d="M37 9L74 17L94 40L86 70L55 91L9 82L20 39ZM46 34L36 65L54 68L68 56L71 45L63 37Z"/>
+      <g class="facets">
+        <path fill="#769dff" d="M37 9L74 17L63 37L46 34L20 39Z"/>
+        <path fill="#4c74ff" d="M37 9L46 34L20 39Z"/>
+        <path fill="#162ca4" d="M9 82L36 65L54 68L55 91Z"/>
+        <path fill="#223cd2" d="M55 91L54 68L68 56L86 70Z"/>
+        <path fill="#496cff" d="M74 17L94 40L71 45L63 37Z"/>
+        <path fill="#0a238c" d="M94 40L86 70L68 56L71 45Z"/>
+      </g>
+      <path fill="var(--color, #658cff)" d="M8 15L24 10L17 27Z"/>
+    </svg>
+  </template>
+  <script>
+    const root = document.documentElement;
+    const gallery = document.querySelector('.gallery');
+    const inspector = document.querySelector('.inspector');
+    const small = matchMedia('(max-width: 760px)');
+    const comparison = document.querySelector('.compare-sheet');
+    const compareButton = document.querySelector('#compare');
+    const sizes = [...document.querySelectorAll('[data-size]')];
+    const number = i => String(i + 1).padStart(2, '0');
+
+    function collection(id, template) {
+      return {
+        id,
+        button: document.getElementById(id),
+        art: [...document.getElementById(template).content.children],
+        selected: 0,
+      };
+    }
+    const rounds = [
+      collection('modou', 'cats'),
+      collection('friends', 'rabbits-otters'),
+      collection('characters', 'mascots'),
+      collection('originals', 'artwork'),
+    ];
+    const cats = rounds.find(item => item.id === 'modou');
+    cats.selected = cats.art.findIndex(svg => svg.dataset.draft);
+    const originalCat = rounds.find(item => item.id === 'characters').art
+      .find(svg => svg.dataset.name === '墨逗');
+    const reference = document.querySelector('#reference');
+    let round;
+    let size = '';
+
+    function drawing(mark, compact = false) {
+      const svg = mark.cloneNode(true);
+      svg.classList.add('mark');
+      svg.setAttribute('aria-hidden', 'true');
+      if (compact && mark.dataset.crop) {
+        svg.classList.add('icon');
+        svg.setAttribute('viewBox', mark.dataset.crop);
+      }
+      return svg;
+    }
+
+    function draw(holder, mark, compact = false) {
+      holder.querySelector(':scope > .mark')?.remove();
+      holder.prepend(drawing(mark, compact));
+    }
+
+    function compare(figure, mark) {
+      draw(figure, mark);
+      figure.querySelector('.miniatures').replaceChildren(drawing(mark, true), drawing(mark, true));
+    }
+    draw(compareButton, originalCat);
+    function showReference() {
+      const draft = round.art[round.selected].dataset.draft;
+      reference.hidden = !draft;
+      reference.previousElementSibling.hidden = Boolean(draft);
+      const left = draft && reference.value === 'draft'
+        ? document.getElementById(draft).content.firstElementChild
+        : originalCat;
+      compare(comparison.querySelector('figure'), left);
+    }
+    reference.onchange = showReference;
+    compareButton.onclick = () => {
+      comparison.showModal();
+      preview(round.selected);
+    };
+
+    function preview(index) {
+      const total = round.art.length;
+      round.selected = (index + total) % total;
+      const mark = round.art[round.selected];
+      const id = number(round.selected);
+      Array.from(gallery.children).forEach((card, i) => {
+        card.setAttribute('aria-pressed', i === round.selected);
+      });
+      inspector.querySelector('.number').textContent = id;
+      document.querySelector('#name').textContent = mark.dataset.name;
+      document.querySelector('#species').textContent = mark.dataset.animal || '';
+      document.querySelector('#story').textContent = mark.dataset.story;
+      for (const holder of inspector.querySelectorAll('.portrait, .nav, .tab')) draw(holder, mark, true);
+      draw(inspector.querySelector('.large'), mark);
+      if (comparison.open) {
+        showReference();
+        const next = comparison.querySelector('figure:last-child');
+        compare(next, mark);
+        next.querySelector('figcaption').textContent = mark.dataset.name;
+        document.querySelector('#position').textContent = id + ' / ' + total;
+      }
+    }
+
+    function showSize(value) {
+      size = value;
+      const actualSize = size.endsWith('px');
+      gallery.style.setProperty('--size', actualSize ? size : '');
+      gallery.classList.toggle('small', actualSize);
+      for (const button of sizes) button.setAttribute('aria-pressed', button.dataset.size === value);
+      round.art.forEach((mark, i) => draw(gallery.children[i], mark, value !== ''));
+    }
+    sizes.forEach(button => button.onclick = () => showSize(button.dataset.size));
+
+    function showRound(next) {
+      if (round === next) return;
+      round = next;
+      for (const item of rounds) item.button.setAttribute('aria-pressed', item === round);
+      const animals = round.id === 'characters';
+      compareButton.hidden = round.id !== 'modou';
+      document.querySelector('#mono').hidden = round.id !== 'originals';
+      document.querySelector('.portrait').hidden = round.id === 'originals';
+      document.querySelector('#species').hidden = !animals && round.id !== 'friends';
+      setMode('mono', 'mono', false);
+      sizes[0].textContent = animals ? '主形象' : '大图';
+      sizes[1].hidden = !animals;
+      gallery.classList.toggle('friends', round.id === 'friends');
+      gallery.replaceChildren(...round.art.map((mark, i) => {
+        const card = document.createElement('button');
+        card.className = 'card';
+        card.innerHTML = '<span class="number"></span><span class="name"></span>';
+        card.querySelector('.number').textContent = number(i);
+        card.querySelector('.name').textContent = mark.dataset.name;
+        card.onclick = () => {
+          preview(i);
+          if (small.matches) inspector.showModal();
+        };
+        return card;
+      }));
+      showSize(size === 'icon' ? '' : size);
+      preview(round.selected);
+    }
+    for (const item of rounds) item.button.onclick = () => showRound(item);
+
+    function placeInspector() {
+      inspector.close();
+      if (!small.matches) inspector.setAttribute('open', '');
+    }
+    small.addEventListener('change', placeInspector);
+    for (const dialog of [inspector, comparison]) {
+      dialog.querySelector('.close').onclick = () => dialog.close();
+      dialog.addEventListener('click', event => {
+        if (!dialog.matches(':modal') || event.target !== dialog) return;
+        const box = dialog.getBoundingClientRect();
+        if (event.clientX < box.left || event.clientX > box.right ||
+            event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+      });
+      dialog.querySelectorAll('.step').forEach((button, i) => {
+        button.onclick = () => preview(round.selected + (i === 0 ? -1 : 1));
+      });
+    }
+    document.addEventListener('keydown', event => {
+      if (event.target === reference && event.key !== 'Escape') return;
+      if (event.key === 'Escape' && comparison.open) {
+        event.preventDefault();
+        comparison.close();
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey || (!inspector.open && !comparison.open)) return;
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      preview(round.selected + (event.key === 'ArrowLeft' ? -1 : 1));
+      if (gallery.contains(document.activeElement)) gallery.children[round.selected].focus();
+    });
+    function setMode(id, className, enabled) {
+      document.getElementById(id).setAttribute('aria-pressed', enabled);
+      root.classList.toggle(className, enabled);
+    }
+    document.querySelector('#theme').onclick = () => setMode('theme', 'dark', !root.classList.contains('dark'));
+    document.querySelector('#mono').onclick = () => setMode('mono', 'mono', !root.classList.contains('mono'));
+    setMode('theme', 'dark', matchMedia('(prefers-color-scheme: dark)').matches);
+    showRound(rounds[0]);
+    placeInspector();
+  </script>
+</body>
+</html>

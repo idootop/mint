@@ -9,6 +9,16 @@
   transform: translateZ(0);
 }
 
+.home {
+  padding: 3px;
+  margin: -6px;
+  border-radius: 8px;
+}
+
+.home svg {
+  pointer-events: none;
+}
+
 .link {
   padding: 2px 4px;
   margin: 0 12px;

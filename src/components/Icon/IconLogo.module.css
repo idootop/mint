@@ -1,0 +1,49 @@
+@media (prefers-color-scheme: dark) {
+  .rim {
+    stroke: #e6ecf1;
+  }
+}
+
+[data-greeting] .head,
+[data-greeting] .eyes {
+  transform-origin: 50% 78%;
+  transform-box: fill-box;
+  animation: tilt 820ms ease-in-out;
+}
+
+[data-greeting] .eyes {
+  transform-origin: center;
+  animation-name: blink;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-greeting] .head,
+  [data-greeting] .eyes {
+    animation-duration: 0s;
+  }
+}
+
+@keyframes tilt {
+  22% {
+    transform: translateY(-9px) rotate(17deg);
+  }
+  48% {
+    transform: translateY(-2px) rotate(-10deg);
+  }
+  71% {
+    transform: translateY(-5px) rotate(7deg);
+  }
+  88% {
+    transform: rotate(-2deg);
+  }
+}
+
+@keyframes blink {
+  32%,
+  55% {
+    transform: scaleY(1);
+  }
+  44% {
+    transform: scaleY(0.12);
+  }
+}

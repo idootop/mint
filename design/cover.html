@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>分享封面 · Del Wang</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f6f7f6, #121315);
+      --ink: light-dark(#17181a, #f6f6f6);
+      --muted: light-dark(#646b69, #a6adaa);
+      --line: light-dark(#dedfdf, #383a3e);
+      --surface: light-dark(#fff, #242528);
+      --track: light-dark(#e9ebe9, #191b1d);
+      font: 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+    * { box-sizing: border-box; }
+    body { margin: auto; max-width: 1480px; padding: clamp(24px, 5svh, 64px) 4vw; }
+    img, svg { display: block; }
+    @media (prefers-color-scheme: dark) { .signature { filter: invert(1); } }
+    h1, h2 { font-size: 16px; font-weight: 600; margin: 0; }
+    button, a {
+      padding: 0; border: 0; font: inherit; color: inherit; text-decoration: none;
+      background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    }
+    :focus-visible { outline: 3px solid #14bf80; outline-offset: 3px; }
+    header, .group, nav, .label, .actions, .caption, .round {
+      display: flex; align-items: center; gap: 12px;
+    }
+    header, .actions, .caption { justify-content: space-between; }
+    header { margin-bottom: clamp(28px, 5svh, 56px); flex-wrap: wrap; gap: 20px; }
+    .signature { width: 145px; }
+    h1 { margin-left: 9px; padding-left: 20px; border-left: 1px solid var(--line); }
+    small { color: var(--muted); font-size: 13px; }
+    nav { border-radius: 40px; padding: 3px; gap: 0; background: var(--track); }
+    nav button, .compare {
+      border-radius: 24px; height: 34px; padding: 0 16px; font-size: 13px; color: var(--muted);
+    }
+    nav button[aria-pressed="true"] {
+      background: var(--surface); color: var(--ink); font-weight: 600;
+      box-shadow: 0 1px 4px #0001;
+    }
+    .round, .compare {
+      height: 38px; border-radius: 28px; justify-content: center; color: var(--ink);
+      background: var(--surface); border: 1px solid var(--line);
+    }
+    .compare[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    .round { width: 38px; flex-shrink: 0; }
+    svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    main {
+      display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: clamp(22px, 4svh, 42px) clamp(18px, 2vw, 30px);
+    }
+    .open, .artwork { display: block; width: 100%; border-radius: 14px; }
+    .open {
+      cursor: zoom-in; overflow: hidden; position: relative; background: var(--surface);
+      text-align: left; box-shadow: 0 2px 8px #00000004;
+    }
+    .open::after { position: absolute; inset: 0; content: ""; border-radius: inherit; border: 1px solid #80808024; }
+    .artwork { border-radius: 0; object-fit: cover; aspect-ratio: 1200 / 630; }
+    .caption { padding: 11px 0 0 3px; }
+    .label { font-size: 15px; font-weight: 550; gap: 10px; }
+    .num { font: 12px ui-monospace, monospace; color: var(--muted); }
+    .caption a { height: 32px; width: 32px; border: none; background: transparent; color: var(--muted); }
+    .share { display: none; padding: 12px 16px 15px; }
+    .share strong { display: block; font-size: 16px; }
+    .share span { display: block; margin: 3px 0; font-size: 13px; }
+    main[data-view="share"] .share { display: block; }
+    main[data-view="share"] .artwork { aspect-ratio: 2; }
+    main[data-view="square"] article { width: min(100%, 300px); margin: auto; }
+    main[data-view="square"] .artwork { aspect-ratio: 1; }
+    @media (hover:hover) {
+      .open:hover { box-shadow: 0 3px 14px #0001; }
+      .round:hover, .compare:hover { border-color: var(--muted); }
+      .caption a:hover { background: var(--track); color: var(--ink); }
+    }
+    dialog {
+      width: clamp(min(96vw, 480px), calc((100dvh - 122px) * 1.904 + 44px), min(96vw, 1244px));
+      max-height: 96dvh; padding: 22px; background: var(--bg); border: 0;
+      border-radius: 21px; color: inherit;
+    }
+    dialog::backdrop { background: rgb(9 10 12 / 72%); }
+    body:has(dialog[open]) { overflow: hidden; }
+    .pair { display: flex; gap: 14px; margin-bottom: 18px; }
+    .pair img { min-width: 0; flex: 1; width: 100%; border-radius: 10px; aspect-ratio: 1200 / 630; }
+    .pair img[hidden] { display: none; }
+    .actions .group { gap: 8px; }
+    @media(max-width: 990px) {
+      main { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .signature { width: 115px; }
+      header small { display: none; }
+    }
+    @media(max-width: 740px) {
+      body { padding: 26px 18px; }
+      header small { display: block; margin-left: auto; font-size: 12px; }
+      .group { gap: 8px; }
+      header .group { width: 100%; justify-content: space-between; }
+      h1 { margin-left: 6px; padding-left: 14px; font-size: 15px; }
+      .signature { width: 105px; }
+      nav button { padding: 0 13px; }
+      .pair { flex-direction: column; gap: 10px; }
+      .pair img { flex: auto; }
+      .actions { flex-wrap: wrap; }
+      dialog { padding: 14px; }
+      dialog h2 { width: 100%; }
+      .actions .group { flex: 1; }
+      #save { margin-left: auto; }
+    }
+    @media(max-width: 580px) {
+      main { grid-template-columns: 1fr; }
+      main[data-view="square"] { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px 12px; }
+      [data-view="square"] .label { gap: 5px; font-size: 13px; }
+      [data-view="square"] .caption { gap: 0; padding: 6px 0 0; }
+    }
+    @media(max-width: 370px) {
+      header small { display: none; }
+      .signature { margin-right: auto; }
+      nav button, .compare { padding: 0 9px; }
+      h1 { border: none; }
+      [data-view="square"] .num { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="group">
+      <img class="signature" src="../app/about/images/del.svg" alt="Del Wang">
+      <h1>分享封面</h1>
+      <small>1200 × 630 · WebP</small>
+    </div>
+    <div class="group">
+      <nav aria-label="预览方式">
+        <button data-mode="full" aria-pressed="true">横图</button>
+        <button data-mode="square" aria-pressed="false">方形裁切</button>
+        <button data-mode="share" aria-pressed="false">分享卡片</button>
+      </nav>
+      <button class="compare" id="original">对比原版</button>
+    </div>
+  </header>
+  <main data-view="full"></main>
+  <dialog aria-labelledby="name">
+    <div class="pair">
+      <img id="before" src="../public/cover.webp" alt="现有默认封面" hidden>
+      <img id="after" alt="">
+    </div>
+    <div class="actions">
+      <h2 id="name" aria-live="polite"></h2>
+      <div class="group">
+        <button class="round" id="prev" aria-label="上一版"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="round" id="next" aria-label="下一版"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="compare" id="compare" aria-pressed="false">对比原版</button>
+        <a class="round" id="save" download aria-label="下载当前封面"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></a>
+        <button class="round" id="close" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+  <template>
+    <article>
+      <button class="open">
+        <img class="artwork" alt="">
+        <span class="share"><strong>Del Wang</strong><span>让科技充满爱（AI）</span><small>del.wang</small></span>
+      </button>
+      <div class="caption">
+        <div class="label"><span class="num"></span><span class="title"></span></div>
+        <a class="round" download></a>
+      </div>
+    </article>
+  </template>
+  <script>
+    const covers = [
+      ['01-peek', '偷偷看', '墨逗抬头看着 del.wang 里的白色圆点'],
+      ['02-felt', '毛线球', '羊毛毡做的墨逗盯着一颗绿色小球，左侧是手写签名'],
+      ['03-breeze', '夏日来信', '海边山坡上，戴绿围巾的黑猫望着飞向云朵的纸飞机'],
+      ['04-tide', '心之所向', '薄荷色的月亮升上海面，上方写着「心之所向，道之所往。」'],
+      ['05-hello', '你好', '首页的悬浮石块围着「你好」和绿色光标'],
+      ['06-moon', '月亮上的猫', '金黄色的满月衬出墨逗的脸，周围散落着星星'],
+    ];
+    const select = (s) => document.querySelector(s);
+    const gallery = select('main');
+    const viewer = select('dialog');
+    const save = select('#save');
+    let current = 0;
+
+    function imageUrl(id) {
+      return 'covers/' + id + '.webp';
+    }
+
+    function setLink(link, id, name) {
+      link.href = imageUrl(id);
+      link.download = id + '.webp';
+      const local = link.protocol === 'file:';
+      link.title = (local ? '打开原图' : '下载') + '「' + name + '」';
+      link.setAttribute('aria-label', link.title);
+      if (local) {
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.querySelector('path').setAttribute('d', 'M13 4h7v7m0-7L10 14M9 5H4v15h15v-5');
+      }
+    }
+
+    function show(index) {
+      current = (index + covers.length) % covers.length;
+      const [id, name, alt] = covers[current];
+      select('#name').textContent = id.slice(0, 2) + '　' + name;
+      select('#after').alt = alt;
+      select('#after').src = imageUrl(id);
+      setLink(save, id, name);
+    }
+
+    function compare(enabled) {
+      select('#before').hidden = !enabled;
+      select('#compare').setAttribute('aria-pressed', String(enabled));
+      select('#compare').textContent = enabled ? '单张查看' : '对比原版';
+    }
+
+    function openCover(index, withOriginal) {
+      show(index);
+      compare(withOriginal);
+      viewer.showModal();
+    }
+
+    covers.forEach(([id, name, alt], index) => {
+      const card = select('template').content.cloneNode(true);
+      const artwork = card.querySelector('img');
+      const link = card.querySelector('a');
+      artwork.src = imageUrl(id);
+      artwork.alt = alt;
+      link.append(save.firstElementChild.cloneNode(true));
+      setLink(link, id, name);
+      card.querySelector('.num').textContent = id.slice(0, 2);
+      card.querySelector('.title').textContent = name;
+      card.querySelector('button').onclick = () => openCover(index, false);
+      gallery.append(card);
+    });
+
+    const modes = document.querySelectorAll('[data-mode]');
+    for (const button of modes) {
+      button.onclick = () => {
+        gallery.dataset.view = button.dataset.mode;
+        for (const option of modes) option.setAttribute('aria-pressed', String(option === button));
+      };
+    }
+
+    select('#original').onclick = () => openCover(current, true);
+    select('#compare').onclick = () => compare(select('#before').hidden);
+    select('#prev').onclick = () => show(current - 1);
+    select('#next').onclick = () => show(current + 1);
+    select('#close').onclick = () => viewer.close();
+    viewer.onkeydown = (event) => {
+      if (event.key === 'ArrowLeft') show(current - 1);
+      if (event.key === 'ArrowRight') show(current + 1);
+    };
+    viewer.onclick = (event) => {
+      if (event.target === viewer) viewer.close();
+    };
+  </script>
+</body>
+</html>
