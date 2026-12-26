@@ -36,9 +36,9 @@ export function Background() {
                 '--delay': `${(((y - 1.18) * period) / 1.36).toFixed(4)}s`,
                 filter:
                   diameter < 50
-                    ? 'contrast(.36) brightness(1.47)'
+                    ? 'var(--far-filter)'
                     : diameter < 90
-                      ? 'contrast(.64) brightness(1.22)'
+                      ? 'var(--mid-filter)'
                       : undefined,
                 zIndex: diameter,
               } as CSSProperties

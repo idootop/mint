@@ -12,7 +12,7 @@
 .date {
   margin-top: 4px !important;
   font-size: 15px !important;
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--text-muted);
 }
 
 @media (max-width: 960px) {
@@ -30,13 +30,13 @@
   width: 100%;
   padding: 24px;
   margin-top: 10px;
-  background: #161616;
+  background: var(--pagination-background);
 }
 
 .footerLabel {
   margin-bottom: 6px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--pagination-label);
   text-transform: uppercase;
   letter-spacing: 2px;
 }

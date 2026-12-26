@@ -35,12 +35,13 @@ export const AutoPlayVideo = (props: VideoProps & { lazy?: boolean }) => {
       playsInline
       ref={intersectionRef}
       {...props}
-      src={isIntersected ? props.src : ''}
+      src={isIntersected ? props.src : undefined}
       style={{
-        backgroundImage: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="32" viewBox="0 0 100 32"><text x="50" y="16" dominant-baseline="middle" text-anchor="middle" font-size="12" fill="rgba(0,0,0,50%)">点击查看</text></svg>')`,
+        backgroundImage: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="32" viewBox="0 0 100 32" style="color-scheme: light dark"><text x="50" y="16" dominant-baseline="middle" text-anchor="middle" font-size="12" fill="CanvasText" fill-opacity=".55">点击查看</text></svg>')`,
         backgroundPosition: 'center',
         backgroundSize: '100px 32px',
         backgroundRepeat: 'no-repeat',
+        ...props.style,
       }}
     />
   );

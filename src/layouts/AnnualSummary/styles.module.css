@@ -13,9 +13,9 @@
   gap: 4px;
   width: 100%;
   padding: 64px 20px 80px 20px;
-  color: #000;
+  color: var(--foreground);
   text-align: center;
-  border-bottom: 1px solid #eaeaea;
+  border-bottom: 1px solid var(--border);
 }
 
 .itemTitle {
@@ -41,7 +41,6 @@
   .item {
     width: 100%;
     padding: 54px 0 0 0;
-    color: #000;
     text-align: center;
     border-bottom: none;
   }

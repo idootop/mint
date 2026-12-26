@@ -16,12 +16,12 @@ export const Footer = () => {
         height: kFooterHeight,
         fontSize: '14px',
         textAlign: 'center',
-        color: 'rgba(0, 0, 0, 0.4)',
+        color: 'var(--text-footer)',
       }}
     >
       <p style={{ maxWidth: kPageMaxWidth }}>
         © 2017-{new Date().getFullYear()}&nbsp;
-        <Link href="/" prefetch={false} style={{ color: 'rgba(0, 0, 0, 0.4)' }}>
+        <Link href="/" prefetch={false} style={{ color: 'inherit' }}>
           Del Wang
         </Link>
         . All rights reserved.

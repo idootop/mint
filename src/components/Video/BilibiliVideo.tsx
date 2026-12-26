@@ -2,9 +2,11 @@ export function BilibiliVideo({
   bvid,
   style,
   autoplay = false,
+  aspectRatio = 16 / 9,
 }: {
   bvid?: string;
   autoplay?: boolean;
+  aspectRatio?: React.CSSProperties['aspectRatio'];
   style?: React.CSSProperties;
 }) {
   const src = `//player.bilibili.com/player.html?isOutside=true&bvid=${bvid}&autoplay=${autoplay ? 1 : 0}`;
@@ -20,7 +22,7 @@ export function BilibiliVideo({
       src={src}
       style={{
         width: '100%',
-        aspectRatio: 16 / 9,
+        aspectRatio,
         ...style,
       }}
     />

@@ -13,15 +13,20 @@ import { AutoPlayVideo } from '@/components/Video/AutoPlayVideo';
 import { BaseVideo } from '@/components/Video/BaseVideo';
 import { BilibiliVideo } from '@/components/Video/BilibiliVideo';
 import { LazyVideo } from '@/components/Video/LazyVideo';
+import { withVideoSize } from '@/components/Video/withVideoSize';
+
+const videoComponents = {
+  BaseVideo: withVideoSize(BaseVideo),
+  LazyVideo: withVideoSize(LazyVideo),
+  AutoPlayVideo: withVideoSize(AutoPlayVideo),
+};
 
 export function useMDXComponents(components: MDXComponents): MDXComponents {
   return {
     ...components,
+    ...videoComponents,
     BaseAudio,
     LazyAudio,
-    BaseVideo,
-    LazyVideo,
-    AutoPlayVideo,
     RawImage,
     BaseImage,
     TableImage,

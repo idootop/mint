@@ -31,7 +31,6 @@ export default async function Page() {
 
 const ProjectItem = async (props: { project: Project; idx: number }) => {
   const { project, idx } = props;
-  const background = idx % 2 !== 0 ? '#fafbfc' : '#fff';
   const projectLink = getPageLinkWithFrom({
     path: project.path,
     from: PageFrom.pinned,
@@ -39,7 +38,7 @@ const ProjectItem = async (props: { project: Project; idx: number }) => {
   return (
     <Link href={projectLink} prefetch={false}>
       <Column
-        background={background}
+        background={idx % 2 ? 'var(--surface)' : 'var(--background)'}
         className={[
           styles.project,
           idx === 0 ? styles.projectFirst : undefined,

@@ -28,17 +28,15 @@ export async function ProjectLayout({ path, children }) {
     project.preview && project.source ? (
       <>
         <Button
-          color="#fff"
           height="48px"
           id={styles.button}
           url={project.preview}
           width="100%"
         >
-          <IconOpenLink color="#fff" size="20px" />
+          <IconOpenLink size="20px" />
           查看
         </Button>
         <Button
-          color="#000"
           height="48px"
           id={styles.button}
           secondary
@@ -51,7 +49,6 @@ export async function ProjectLayout({ path, children }) {
       </>
     ) : project.preview ? (
       <Button
-        color="#000"
         height="48px"
         id={styles.button}
         secondary
@@ -63,7 +60,6 @@ export async function ProjectLayout({ path, children }) {
       </Button>
     ) : project.source ? (
       <Button
-        color="#000"
         height="48px"
         id={styles.button}
         secondary

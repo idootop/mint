@@ -14,20 +14,16 @@
   margin: 10px 0;
 }
 
-#button:hover {
-  text-decoration: none !important;
-}
-
 .date {
   margin: 5px 0 10px 0 !important;
   font-size: 15px !important;
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--text-muted);
 }
 
 .description {
   margin-top: 4px;
   font-size: 16px;
-  color: rgba(0, 0, 0, 1);
+  color: var(--foreground);
 }
 
 @media (max-width: 960px) {
@@ -44,13 +40,13 @@
   width: 100%;
   padding: 24px;
   margin-top: 10px;
-  background: #161616;
+  background: var(--pagination-background);
 }
 
 .footerLabel {
   margin-bottom: 6px;
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--pagination-label);
   text-transform: uppercase;
   letter-spacing: 2px;
 }

@@ -12,7 +12,7 @@ export const LazyVideo = (props: VideoProps) => {
     <BaseVideo
       ref={intersectionRef}
       {...props}
-      src={isIntersected ? props.src : ''}
+      src={isIntersected ? props.src : undefined}
     />
   );
 };

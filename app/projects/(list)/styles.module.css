@@ -13,9 +13,9 @@
   gap: 4px;
   width: 100%;
   padding: 64px 20px 80px 20px;
-  color: #000;
+  color: var(--foreground);
   text-align: center;
-  border-bottom: 1px solid #eaeaea;
+  border-bottom: 1px solid var(--border);
 }
 
 .projectTitle {
@@ -40,7 +40,6 @@
   .project {
     width: 100%;
     padding: 54px 0 0 0;
-    color: #000;
     text-align: center;
     border-bottom: none;
   }
@@ -73,7 +72,7 @@
   padding: 10px 20px;
   font-size: 16px;
   font-weight: bold;
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--text-muted);
 }
 
 .item {
@@ -84,23 +83,23 @@
 }
 
 .item:hover {
-  background: #fafbfc;
+  background: var(--surface);
 }
 
 .title {
   margin-right: 8px;
   font-size: 16px;
   font-weight: 500;
-  color: #000;
+  color: var(--foreground);
 }
 
 .date {
   font-size: 14px;
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--text-muted);
 }
 
 .description {
   margin-top: 4px;
   font-size: 14px;
-  color: rgba(0, 0, 0, 0.5);
+  color: var(--text-secondary);
 }

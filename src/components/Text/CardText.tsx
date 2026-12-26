@@ -4,8 +4,8 @@ export const CardText = (props) => {
       {...props}
       style={{
         ...props.style,
-        color: '#fff',
-        background: '#000',
+        color: 'var(--background)',
+        background: 'var(--foreground)',
         padding: '10px 20px',
       }}
     />

@@ -10,8 +10,8 @@
 }
 
 .button-primary {
-  color: white;
-  background: black;
+  color: var(--background);
+  background: var(--foreground);
 }
 
 .button-primary:hover {
@@ -19,11 +19,26 @@
 }
 
 .button-secondary {
-  color: black;
+  color: var(--foreground);
   background: rgb(249, 250, 251);
   border: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .button-secondary:hover {
-  background: white;
+  background: var(--background);
+}
+
+@media (prefers-color-scheme: dark) {
+  .button-primary:hover {
+    background: #d5d8de;
+  }
+
+  .button-secondary {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .button-secondary:hover {
+    background: #282b30;
+  }
 }

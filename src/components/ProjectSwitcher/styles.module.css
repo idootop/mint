@@ -5,6 +5,13 @@ body:has(.dock) {
 
 .dock {
   --pad: 5px;
+  --switcher-bg: rgb(245 246 248 / 90%);
+  --switcher-rim: #fffc;
+  --switcher-text: #111;
+  --switcher-selection: rgb(20 25 35 / 11%);
+  --switcher-pressed: rgb(20 25 35 / 7%);
+  --switcher-hover: #00000009;
+  --switcher-focus: #06c;
   position: sticky;
   bottom: max(24px, env(safe-area-inset-bottom));
   z-index: 10;
@@ -13,13 +20,30 @@ body:has(.dock) {
   margin: 20px auto 0;
 }
 
+/* 不支持 light-dark() 的浏览器也会使用磨砂链接。 */
+@media (prefers-color-scheme: dark) {
+  .dock {
+    --switcher-bg: rgb(38 39 43 / 92%);
+    --switcher-rim: #ffffff45;
+    --switcher-text: var(--foreground);
+    --switcher-selection: rgb(255 255 255 / 20%);
+    --switcher-pressed: rgb(255 255 255 / 14%);
+    --switcher-hover: rgb(255 255 255 / 7%);
+    --switcher-focus: var(--accent);
+  }
+}
+
+.switcher,
+.glass {
+  touch-action: pan-y pinch-zoom;
+}
+
 .switcher {
   --offset: 0%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: var(--pad);
   overflow: clip;
-  touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -27,10 +51,10 @@ body:has(.dock) {
 /* 玻璃首帧画好前始终保留一整块磨砂底。 */
 .switcher,
 .glass[data-loading] {
-  background: rgb(245 246 248 / 90%);
+  background: var(--switcher-bg);
   border-radius: 999px;
   box-shadow:
-    inset 0 0.5px 0 #fffc,
+    inset 0 0.5px 0 var(--switcher-rim),
     0 0 0 0.5px #00000017,
     0 2px 5px #0000000c,
     0 6px 20px #00000019;
@@ -55,12 +79,8 @@ body:has(.dock) {
 
 /* WebKit 和 Firefox 初次绘制时可能不显示仅靠滤镜生成的选中底色。 */
 .glass > [data-lg-pill] {
-  background: rgb(20 25 35 / 11%);
+  background: light-dark(rgb(20 25 35 / 11%), rgb(255 255 255 / 20%));
   backdrop-filter: none;
-}
-
-.glass[data-lg-tone="dark"] > [data-lg-pill] {
-  background: rgb(255 255 255 / 20%);
 }
 
 .switcher[data-segment="all"] {
@@ -88,7 +108,7 @@ body:has(.dock) {
   grid-area: 1 / 1;
   pointer-events: none;
   content: "";
-  background: rgb(20 25 35 / 11%);
+  background: var(--switcher-selection);
   border-radius: inherit;
   translate: var(--offset);
 }
@@ -104,7 +124,7 @@ body:has(.dock) {
   place-items: center;
   min-height: 44px;
   font-weight: 500;
-  color: #111;
+  color: var(--switcher-text);
   border-radius: inherit;
 }
 
@@ -113,20 +133,20 @@ body:has(.dock) {
 }
 
 .switcherOption:focus-visible {
-  outline: 2px solid #06c;
+  outline: 2px solid var(--switcher-focus);
 }
 
 .switcher[data-pressed]::after {
-  background: rgb(20 25 35 / 7%);
+  background: var(--switcher-pressed);
   box-shadow:
-    inset 0 0.5px 1px #fffc,
+    inset 0 0.5px 1px var(--switcher-rim),
     inset 0 -1px 3px #0001,
     0 2px 5px #0001;
 }
 
 @media (hover: hover) {
   .switcher:not([data-pressed]) .switcherOption:not([aria-current]):hover {
-    background-color: #00000009;
+    background-color: var(--switcher-hover);
   }
 }
 
@@ -150,13 +170,21 @@ body:has(.dock) {
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .dock {
+    --switcher-bg: #f5f5f7;
+    --switcher-selection: #d1d1d6;
+    --switcher-pressed: var(--switcher-selection);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    .dock {
+      --switcher-bg: #26272b;
+      --switcher-selection: #5a5c62;
+    }
+  }
+
   .switcher {
-    background: #f5f5f7;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  .switcher::after,
-  .switcher[data-pressed]::after {
-    background: #d1d1d6;
   }
 }

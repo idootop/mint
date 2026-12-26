@@ -12,7 +12,7 @@ export const TableImage = async (
 ) => {
   const imageData = await processImage(_props.src);
   const props = { ..._props, ...imageData };
-  const { src, alt = '', ...restProps } = props;
+  const { src, alt = '', style, ...restProps } = props;
 
   return (
     src && (
@@ -20,9 +20,8 @@ export const TableImage = async (
         <Image
           {...restProps}
           alt={alt}
-          height="auto"
           src={resolveAssetURL(src)}
-          width="auto"
+          style={{ height: 'auto', ...style }}
         />
         {isNotEmpty(alt) && <span className="center-label">{alt}</span>}
       </>

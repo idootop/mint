@@ -17,7 +17,7 @@
   padding: 10px 20px;
   font-size: 16px;
   font-weight: bold;
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--text-muted);
 }
 
 .item {
@@ -28,16 +28,16 @@
 }
 
 .item:hover {
-  background: #fafbfc;
+  background: var(--surface);
 }
 
 .title {
   font-size: 16px;
   font-weight: 500;
-  color: #000;
+  color: var(--foreground);
 }
 
 .date {
   font-size: 14px;
-  color: rgba(0, 0, 0, 0.3);
+  color: var(--text-muted);
 }

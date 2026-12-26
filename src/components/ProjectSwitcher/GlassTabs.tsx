@@ -33,6 +33,10 @@ export const GlassTabs = () => {
       data-loading={!drawn || undefined}
       glass
       kind="tabs"
+      onTouchMoveCapture={(e) => {
+        // 玻璃控件长按后会取消默认手势，双指缩放交给浏览器处理。
+        if (e.touches.length > 1) e.stopPropagation();
+      }}
       onValueChange={(href) => {
         startTransition(() => {
           select(href);

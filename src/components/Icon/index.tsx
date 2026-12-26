@@ -3,10 +3,10 @@ import { type BoxProps, getBoxProps } from '@/common/components/Box';
 const kDefaultIconSize = '32px';
 
 export function getIconProps(props: BoxProps) {
-  const { size = kDefaultIconSize, color = '#000' } = props;
+  const { size = kDefaultIconSize } = props;
   const boxProps = getBoxProps({
     ...props,
-    style: { size, color, ...props.style },
+    style: { size, ...props.style },
   });
   return {
     fill: 'currentColor',

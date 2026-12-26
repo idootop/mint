@@ -23,7 +23,6 @@ export default function ErrorPage({
       onClick={() => reset()}
       style={{
         height: kBodyHeight,
-        color: '#000',
         textDecoration: 'none',
       }}
     >

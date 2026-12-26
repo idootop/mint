@@ -26,7 +26,13 @@ const Video = forwardRef((props: VideoProps, ref: any) => {
     ...rest
   } = props;
 
-  const boxProps = getBoxProps(rest);
+  const boxProps = getBoxProps({
+    width: '100%',
+    height: 'auto',
+    aspectRatio: 16 / 9,
+    objectFit: 'contain',
+    ...rest,
+  });
 
   return (
     <video

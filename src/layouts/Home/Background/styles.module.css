@@ -17,6 +17,8 @@
 
 /* 问候语和点击区止于页脚，背景单独覆盖整个视口。 */
 .field {
+  --far-filter: contrast(0.36) brightness(1.47);
+  --mid-filter: contrast(0.64) brightness(1.22);
   --scale: min(1.14px, max(0.52px, 0.091vw), 100dvh / 580);
   position: fixed;
   inset: 0;
@@ -25,9 +27,16 @@
   pointer-events: none;
 }
 
+@media (prefers-color-scheme: dark) {
+  .field {
+    --far-filter: contrast(0.36) brightness(0.45);
+    --mid-filter: contrast(0.64) brightness(0.78);
+  }
+}
+
 .background ~ :global(footer) {
   position: relative;
-  background: rgb(255 255 255 / 80%);
+  background: var(--overlay);
   -webkit-backdrop-filter: saturate(180%) blur(5px);
   backdrop-filter: saturate(180%) blur(5px);
 }

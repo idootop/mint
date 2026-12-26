@@ -15,7 +15,7 @@ export default function NotFound() {
     <Link
       href="/"
       style={{
-        color: '#000',
+        color: 'inherit',
         textDecoration: 'none',
       }}
     >

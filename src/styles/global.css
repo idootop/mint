@@ -1,3 +1,36 @@
+:root {
+  --background: #fff;
+  --foreground: #000;
+  --surface: #fafbfc;
+  --overlay: rgb(255 255 255 / 80%);
+  --border: #eaeaea;
+  --text-secondary: rgb(0 0 0 / 50%);
+  --text-muted: rgb(0 0 0 / 30%);
+  --text-footer: rgb(0 0 0 / 40%);
+  --text-caption: #666;
+  --pagination-background: #161616;
+  --pagination-label: rgb(255 255 255 / 40%);
+  --accent: #2f6eeb;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111214;
+    --foreground: #f2f3f5;
+    --surface: #1c1e22;
+    --overlay: rgb(17 18 20 / 85%);
+    --border: #32353a;
+    --text-secondary: #babec6;
+    --text-muted: #959aa4;
+    --text-footer: var(--text-muted);
+    --text-caption: var(--text-secondary);
+    --pagination-background: var(--surface);
+    --pagination-label: var(--text-muted);
+    --accent: #82b1ff;
+  }
+}
+
 html,
 body {
   width: 100%;
@@ -5,7 +38,8 @@ body {
 }
 
 body {
-  background: #fff;
+  color: var(--foreground);
+  background: var(--background);
   overflow-x: hidden;
   -webkit-tap-highlight-color: rgb(0 0 0 / 0%);
   font-family:
@@ -35,7 +69,7 @@ a {
   margin-top: 8px;
   font-size: 12px;
   font-weight: normal;
-  color: #666;
+  color: var(--text-caption);
   text-align: center;
 }
 

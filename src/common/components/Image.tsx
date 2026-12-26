@@ -1,9 +1,9 @@
 'use client';
 
 import NextImage from 'next/image';
-import { forwardRef, type ReactNode, useRef, useState } from 'react';
+import { forwardRef, type ReactNode, useState } from 'react';
 
-import { isEmpty, isString } from '../utils/is';
+import { isEmpty, isNumber } from '../utils/is';
 import { type BoxProps, getBoxProps, getBoxStyle } from './Box';
 
 export interface ImageProps extends BoxProps {
@@ -17,6 +17,14 @@ export interface ImageProps extends BoxProps {
 
 const imgLoader = (p: { src: string }) => p.src;
 
+// CSS 可以用 auto 或百分比缩放，原生宽高属性仍需保留图片的像素尺寸。
+const getImageDimension = (value: unknown, styleValue: unknown) => {
+  if (isNumber(value)) {
+    return value;
+  }
+  return isNumber(styleValue) ? styleValue : 0;
+};
+
 const Image = forwardRef((props: ImageProps, ref: any) => {
   const [isLoaded, setIsLoaded] = useState(true);
   const [isError, setIsError] = useState(false);
@@ -24,6 +32,8 @@ const Image = forwardRef((props: ImageProps, ref: any) => {
   const display = getBoxStyle(props, 'display', 'block');
   const boxProps = getBoxProps({
     ...props,
+    width: props.width ?? 'auto',
+    height: props.height ?? 'auto',
     style: {
       ...props.style,
       objectFit: 'cover',
@@ -52,11 +62,6 @@ const Image = forwardRef((props: ImageProps, ref: any) => {
     onError = _placeholder,
   } = props;
 
-  const { width = 0, height = 0 } = boxProps.style;
-
-  const _ref = useRef<HTMLImageElement>(null);
-  const __ref = ref ?? _ref;
-
   if (isEmpty(src)) {
     return onError;
   }
@@ -64,11 +69,11 @@ const Image = forwardRef((props: ImageProps, ref: any) => {
   return (
     <>
       <NextImage
-        ref={__ref}
+        ref={ref}
         {...boxProps}
         alt={alt}
         fetchPriority={props.fetchPriority}
-        height={isString(height) ? 0 : height}
+        height={getImageDimension(props.height, boxProps.style.height)}
         loader={imgLoader}
         loading={props.loading ?? 'lazy'}
         onError={() => {
@@ -76,26 +81,12 @@ const Image = forwardRef((props: ImageProps, ref: any) => {
           setIsError(true);
         }}
         onLoad={() => {
-          __ref.current.removeAttribute('with');
-          __ref.current.removeAttribute('height');
-          if (!props.width) {
-            __ref.current.style.width = 'auto';
-          }
-          if (isString(width)) {
-            __ref.current.style.width = width;
-          }
-          if (!props.height) {
-            __ref.current.style.height = 'auto';
-          }
-          if (isString(height)) {
-            __ref.current.style.height = height;
-          }
           setIsLoaded(true);
           setIsError(false);
         }}
         src={src}
         unoptimized
-        width={isString(width) ? 0 : width}
+        width={getImageDimension(props.width, boxProps.style.width)}
       />
       {!isLoaded ? onLoad : undefined}
       {isError ? onError : undefined}
