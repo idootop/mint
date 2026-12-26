@@ -1,0 +1,162 @@
+/* hidden 会让纵向溢出变成 auto，玻璃引擎会把首屏以外的内容裁掉。 */
+body:has(.dock) {
+  overflow-x: clip;
+}
+
+.dock {
+  --pad: 5px;
+  position: sticky;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  width: calc(11rem + 2 * var(--pad));
+  margin: 20px auto 0;
+}
+
+.switcher {
+  --offset: 0%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: var(--pad);
+  overflow: clip;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* 玻璃首帧画好前始终保留一整块磨砂底。 */
+.switcher,
+.glass[data-loading] {
+  background: rgb(245 246 248 / 90%);
+  border-radius: 999px;
+  box-shadow:
+    inset 0 0.5px 0 #fffc,
+    0 0 0 0.5px #00000017,
+    0 2px 5px #0000000c,
+    0 6px 20px #00000019;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+}
+
+.glass {
+  --lg-segmented-height: calc(44px + 2 * var(--pad));
+  font-size: inherit;
+}
+
+.glass button {
+  font-weight: 500;
+  cursor: pointer;
+}
+
+/* 全局重置将 canvas 设为 block，按压结束后需隐藏透镜的最后一帧。 */
+.glass canvas[hidden] {
+  display: none;
+}
+
+/* WebKit 和 Firefox 初次绘制时可能不显示仅靠滤镜生成的选中底色。 */
+.glass > [data-lg-pill] {
+  background: rgb(20 25 35 / 11%);
+  backdrop-filter: none;
+}
+
+.glass[data-lg-tone="dark"] > [data-lg-pill] {
+  background: rgb(255 255 255 / 20%);
+}
+
+.switcher[data-segment="all"] {
+  --offset: 100%;
+}
+
+/* 路由未完成时保持在目标项，避免松手后滑回。 */
+.switcher:has(a:first-of-type [aria-busy="true"]) {
+  --offset: 0%;
+}
+
+.switcher:has(a:last-of-type [aria-busy="true"]) {
+  --offset: 100%;
+}
+
+.switcher[data-pressed="pinned"]::after {
+  --offset: 0%;
+}
+
+.switcher[data-pressed="all"]::after {
+  --offset: 100%;
+}
+
+.switcher::after {
+  grid-area: 1 / 1;
+  pointer-events: none;
+  content: "";
+  background: rgb(20 25 35 / 11%);
+  border-radius: inherit;
+  translate: var(--offset);
+}
+
+.switcher[data-pressed="drag"]::after {
+  translate: clamp(0%, var(--drag) - var(--pad) - 50%, 100%);
+}
+
+.switcherOption {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  font-weight: 500;
+  color: #111;
+  border-radius: inherit;
+}
+
+.switcherOption:first-of-type {
+  grid-area: 1 / 1;
+}
+
+.switcherOption:focus-visible {
+  outline: 2px solid #06c;
+}
+
+.switcher[data-pressed]::after {
+  background: rgb(20 25 35 / 7%);
+  box-shadow:
+    inset 0 0.5px 1px #fffc,
+    inset 0 -1px 3px #0001,
+    0 2px 5px #0001;
+}
+
+@media (hover: hover) {
+  .switcher:not([data-pressed]) .switcherOption:not([aria-current]):hover {
+    background-color: #00000009;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .switcher::after {
+    transition:
+      translate 360ms cubic-bezier(0.25, 1.2, 0.4, 1),
+      scale 320ms cubic-bezier(0.25, 1.35, 0.4, 1),
+      background-color 180ms,
+      box-shadow 200ms;
+  }
+
+  .switcher[data-pressed]::after {
+    scale: 1.05 1.12;
+    transition-duration: 180ms, 140ms, 120ms;
+  }
+
+  .switcher[data-pressed="drag"]::after {
+    transition-property: scale, background-color, box-shadow;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .switcher {
+    background: #f5f5f7;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .switcher::after,
+  .switcher[data-pressed]::after {
+    background: #d1d1d6;
+  }
+}

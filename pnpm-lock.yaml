@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      '@glass-hq/liquid-glass':
+        specifier: 0.1.2
+        version: 0.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next:
         specifier: ^16.5.1
         version: 16.5.1(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -478,6 +481,17 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@glass-hq/liquid-glass@0.1.2':
+    resolution: {integrity: sha512-KPUWLRsIlJGLcdtAGohxI1nESM2hZ6eRBYzyLlYmF+KKa2O5srTQVMY3a1ceHjheTjiH2U2ogYPVvWA6T6ddEQ==}
+    peerDependencies:
+      react: '>=19.0.0'
+      react-dom: '>=19.0.0'
+    peerDependenciesMeta:
+      react:
+        optional: true
+      react-dom:
+        optional: true
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -1693,6 +1707,11 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@glass-hq/liquid-glass@0.1.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    optionalDependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@img/colour@1.1.0': {}
 
