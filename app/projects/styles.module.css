@@ -64,3 +64,43 @@
     font-weight: normal;
   }
 }
+
+.group {
+  width: 100%;
+}
+
+.groupTitle {
+  padding: 10px 20px;
+  font-size: 16px;
+  font-weight: bold;
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.item {
+  width: 100%;
+  padding: 10px 20px;
+  margin: 2px 0;
+  border-radius: 4px;
+}
+
+.item:hover {
+  background: #fafbfc;
+}
+
+.title {
+  margin-right: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #000;
+}
+
+.date {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.description {
+  margin-top: 4px;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.5);
+}

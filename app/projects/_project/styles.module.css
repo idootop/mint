@@ -113,8 +113,16 @@
 .switcherOption {
   width: 84px;
   padding: 4px 0;
+  color: #000;
   text-align: center;
   cursor: pointer;
   user-select: none;
   border-radius: 8px;
+}
+
+.switcherOption:is(:active, :has([aria-busy="true"])),
+.switcher:not(:is(:active, :has([aria-busy="true"])))
+  .switcherOption[aria-current] {
+  color: #fff;
+  background: #000;
 }

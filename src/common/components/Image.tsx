@@ -32,7 +32,7 @@ const Image = forwardRef((props: ImageProps, ref: any) => {
       display: isLoaded && !isError ? display : 'none',
     },
     includes: ['placeholder', 'blurDataURL'],
-    excludes: ['alt', 'src', 'onLoad', 'onError'],
+    excludes: ['alt', 'src', 'onLoad', 'onError', 'loading', 'fetchPriority'],
   });
 
   const _placeholder = (
@@ -67,9 +67,10 @@ const Image = forwardRef((props: ImageProps, ref: any) => {
         ref={__ref}
         {...boxProps}
         alt={alt}
+        fetchPriority={props.fetchPriority}
         height={isString(height) ? 0 : height}
         loader={imgLoader}
-        loading="lazy"
+        loading={props.loading ?? 'lazy'}
         onError={() => {
           setIsLoaded(true);
           setIsError(true);

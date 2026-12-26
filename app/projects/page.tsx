@@ -39,7 +39,7 @@ const ProjectItem = async (props: { project: Project; idx: number }) => {
     from: PageFrom.pinned,
   });
   return (
-    <Link href={projectLink}>
+    <Link href={projectLink} prefetch={false}>
       <Column
         background={background}
         className={[
@@ -52,7 +52,12 @@ const ProjectItem = async (props: { project: Project; idx: number }) => {
         </span>
         <span className={styles.projectDescription}>{project.description}</span>
         {project.cover && (
-          <BannerImage marginBottom="0px" src={project.cover} />
+          <BannerImage
+            fetchPriority={idx === 0 ? 'high' : undefined}
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            marginBottom="0px"
+            src={project.cover}
+          />
         )}
       </Column>
     </Link>

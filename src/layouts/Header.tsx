@@ -10,6 +10,10 @@ import { IconLogo } from '@/components/Icon/IconLogo';
 import { kHeaderHeight, kPageMaxWidth, kPagePadding } from './sizes';
 import styles from './styles.module.css';
 
+// 项目列表页优先预取另一个列表，避免顶部导航占用弱网带宽。
+const getNavPrefetch = (path: string) =>
+  path === '/' || /^\/projects(?:\/all)?\/?$/.test(path) ? false : null;
+
 export const Header = () => {
   const currentPath = usePathname() ?? '';
   const isHome = currentPath === '/';
@@ -24,7 +28,7 @@ export const Header = () => {
             maxWidth: kPageMaxWidth,
           }}
         >
-          <Link href="/" prefetch={isHome ? false : null}>
+          <Link href="/" prefetch={getNavPrefetch(currentPath)}>
             <IconLogo borderRadius="50%" />
           </Link>
           <Expand justifyContent="center" width="100%">
@@ -60,7 +64,7 @@ const LinkItem = (props: { href: string; children: any }) => {
       className={styles.link}
       data-active={active}
       href={href}
-      prefetch={currentPath === '/' ? false : null}
+      prefetch={getNavPrefetch(currentPath)}
       style={{
         fontSize: '16px',
         fontWeight: active ? 'bold' : undefined,

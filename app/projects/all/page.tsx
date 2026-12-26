@@ -10,7 +10,7 @@ import {
   type Project,
 } from '../_project';
 import { ProjectSwitcher } from '../_project/ProjectSwitcher';
-import styles from './styles.module.css';
+import styles from '../styles.module.css';
 
 // @ts-expect-error
 export const metadata = await getOGMetadata({
