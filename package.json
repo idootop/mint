@@ -9,6 +9,7 @@
     "dev": "tsx scripts/prebuild.ts && next dev",
     "build": "tsx scripts/prebuild.ts && next build && tsx scripts/postbuild.ts",
     "preview": "serve out",
+    "release": "tsx scripts/release.ts",
     "deploy": "bash scripts/deploy/local.sh all",
     "deploy:ftp": "bash scripts/deploy/local.sh ftp",
     "deploy:cos": "bash scripts/deploy/local.sh cos",
