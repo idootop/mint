@@ -4,23 +4,17 @@ import { parseArgs } from 'node:util';
 
 const usage = `pnpm release <date|next|patch|minor|major> [--dry-run]
 
-  pnpm release          仅显示帮助
-  pnpm release date     按本地日期发版，例如 v2027.1.1
-  pnpm release next     等同于 pnpm release date
-  pnpm release patch    8.3.4 → 8.3.5
-  pnpm release minor    8.3.4 → 8.4.0
-  pnpm release major    8.3.4 → 9.0.0
+  date, next   按日期发版（v2027.1.1、v2027.1.1+2）
+  patch        8.3.4 → 8.3.5
+  minor        8.3.4 → 8.4.0
+  major        8.3.4 → 9.0.0
+  --dry-run    仅预览
 
-  --dry-run             仅根据本地信息预览，不修改文件、提交或推送
-  -h, --help            显示帮助
+发版会推送当前分支和所有标签。`;
 
-月、日不补零，同日再发依次追加 +2、+3。手动递增时以 package.json
-中的当前版本为准。
-
-请先保存所有文件。Git 检测到未暂存、已暂存或未跟踪的改动时会取消发版。
-脚本更新 package.json，提交 release: vX.X.X，
-创建标签并执行 git push --tags，推送所有本地标签。v* 标签会触发部署。
-如需同步当前分支，请另行执行 git push。`;
+const remote = 'origin';
+const pushArgs = ['push', '--atomic', '--tags', remote, 'HEAD'];
+const pushCommand = `git ${pushArgs.join(' ')}`;
 
 const git = (...args: string[]) =>
   execFileSync('git', args, {
@@ -91,12 +85,14 @@ function release() {
 
   const dryRun = values['dry-run'];
   const tags = new Set(git('tag', '--list', 'v*').split('\n'));
-  if (dryRun) {
-    console.log('仅预览本地发版计划，不修改文件或推送。');
-  } else {
+  if (!dryRun) {
+    if (!git('branch', '--show-current')) {
+      throw new Error('请先切换到要发布的分支。');
+    }
     ensureCleanWorktree();
     // 其他机器可能已经发过版，写入版本号前先检查远端标签。
-    for (const line of git('ls-remote', '-q', '--tags', '--refs').split('\n')) {
+    const refs = git('ls-remote', '-q', '--tags', '--refs', remote);
+    for (const line of refs.split('\n')) {
       const tag = line.split('refs/tags/')[1];
       if (tag) tags.add(tag);
     }
@@ -106,11 +102,15 @@ function release() {
   const tag = `v${version}`;
   if (tags.has(tag)) throw new Error(`标签 ${tag} 已存在，请检查版本号。`);
   const message = `release: ${tag}`;
-  console.log(`package.json  ${current} → ${version}`);
   console.log(
-    `git commit -m "${message}" -- package.json\ngit tag ${tag}\ngit push --tags`,
+    `${dryRun ? '[预览] ' : ''}package.json  ${current} → ${version}`,
   );
-  if (dryRun) return;
+  if (dryRun) {
+    console.log(
+      `git commit -m "${message}" -- package.json\ngit tag ${tag}\n${pushCommand}`,
+    );
+    return;
+  }
 
   // 查询远端标签可能耗时，写入版本前再检查一次。
   ensureCleanWorktree();
@@ -126,17 +126,17 @@ function release() {
     git('tag', tag);
   } catch {
     throw new Error(
-      `版本已提交，请检查标签冲突后执行 git tag ${tag} 和 git push --tags。`,
+      `版本已提交，请检查标签冲突后执行 git tag ${tag} 和 ${pushCommand}。`,
     );
   }
   try {
-    git('push', '--tags');
+    git(...pushArgs);
   } catch {
     throw new Error(
-      `本地提交和标签 ${tag} 已保留，修复推送问题后重试 git push --tags 即可。`,
+      `本地提交和标签 ${tag} 已保留，修复推送问题后重试 ${pushCommand}。`,
     );
   }
-  console.log(`已推送 ${tag}，请在 GitHub Actions 查看部署进度。`);
+  console.log(`已推送当前分支和标签 ${tag}。`);
 }
 
 try {
