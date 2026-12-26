@@ -1,0 +1,51 @@
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  padding: 64px var(--page-padding) 80px;
+  color: var(--foreground);
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.projects .item {
+  background: var(--background);
+}
+
+.projects .item:nth-of-type(even) {
+  background: var(--surface);
+}
+
+.title,
+.description {
+  padding: 0 10px;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.description {
+  font-size: 14px;
+}
+
+.item > span:last-of-type {
+  margin-bottom: 24px;
+}
+
+@media (max-width: 640px) {
+  .item {
+    padding: 30px 0 0;
+    border-bottom: none;
+  }
+
+  .projects .item:not(:first-of-type) {
+    padding-top: 54px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+}

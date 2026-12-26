@@ -1,4 +1,4 @@
-import { AnnualSummary } from '@/layouts/AnnualSummary';
+import { CoverList } from '@/layouts/CoverList';
 import { getOGMetadata } from '@/utils/metadata';
 
 import echo from './images/2026.jpg';
@@ -15,29 +15,30 @@ export const metadata = await getOGMetadata({
 
 export default function Page() {
   return (
-    <AnnualSummary
+    <CoverList
       items={[
         {
-          name: '请回答 2026（现实）',
-          path: '/posts/2026/year-end-review',
+          title: '请回答 2026（现实）',
+          href: '/posts/2026/year-end-review',
           cover: echo.src,
         },
         {
-          name: 'IFA篇',
-          path: 'https://www.bilibili.com/video/BV1fXsa6WEsC',
+          title: 'IFA篇',
+          href: 'https://www.bilibili.com/video/BV1fXsa6WEsC',
           cover: ifa.src,
         },
         {
-          name: '武汉篇',
-          path: 'https://www.bilibili.com/video/BV1uLyLzWE5M',
+          title: '武汉篇',
+          href: 'https://www.bilibili.com/video/BV1uLyLzWE5M',
           cover: wuhan.src,
         },
         {
-          name: '饭搭子篇',
-          path: 'https://www.bilibili.com/video/BV1hR1czWE11',
+          title: '饭搭子篇',
+          href: 'https://www.bilibili.com/video/BV1hR1czWE11',
           cover: dazi.src,
         },
       ]}
+      variant="annual"
     />
   );
 }

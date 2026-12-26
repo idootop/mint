@@ -1,14 +1,10 @@
-import Link from 'next/link';
-
-import { Column } from '@/common/components/Flex';
+import { GroupedList } from '@/layouts/GroupedList';
 import { getOGMetadata } from '@/utils/metadata';
 
 import {
   getProjectCategoryName,
   getProjectsGroupedByCategory,
-  type Project,
 } from '../../_project';
-import styles from '../styles.module.css';
 
 // @ts-expect-error
 export const metadata = await getOGMetadata({
@@ -17,54 +13,21 @@ export const metadata = await getOGMetadata({
 });
 
 export default async function Page() {
+  const categories = await getProjectsGroupedByCategory();
   return (
-    <Column className={styles.page}>
-      {(await getProjectsGroupedByCategory()).map((e) => {
-        const projects = e.projects.filter((e) => !e.hidden);
-        return (
-          projects.length > 0 && (
-            <GroupedProject
-              group={e.category}
-              key={e.category}
-              projects={projects}
-            />
-          )
-        );
-      })}
-    </Column>
+    <GroupedList
+      groups={categories.map(({ category, projects }) => ({
+        id: category,
+        title: getProjectCategoryName(category),
+        items: projects
+          .filter((project) => !project.hidden)
+          .map(({ path, emoji, title, createAt, description }) => ({
+            href: path,
+            title: `${emoji} ${title}`,
+            date: createAt.replaceAll('-', '.'),
+            description,
+          })),
+      }))}
+    />
   );
 }
-
-const GroupedProject = (props: { group: string; projects: Project[] }) => {
-  const { group, projects } = props;
-  if (projects.length < 1) return;
-  const groupName = getProjectCategoryName(group);
-  return (
-    <Column alignItems="start" className={styles.group}>
-      <span className={styles.groupTitle} id={group}>
-        {groupName}
-      </span>
-      {projects.map((project) => {
-        return <ProjectItem key={project.path} project={project} />;
-      })}
-    </Column>
-  );
-};
-
-const ProjectItem = (props: { project: Project }) => {
-  const { project } = props;
-  const projectLink = project.path;
-  const projectDate = project.createAt.replaceAll('-', '.');
-  return (
-    <Link className={styles.item} href={projectLink} prefetch={false}>
-      <span>
-        <span className={styles.title}>
-          {project.emoji} {project.title}
-        </span>
-        <span className={styles.date}>{projectDate}</span>
-        <br />
-        <span className={styles.description}>{project.description}</span>
-      </span>
-    </Link>
-  );
-};

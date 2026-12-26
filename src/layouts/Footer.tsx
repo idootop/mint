@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { kFooterHeight, kPageMaxWidth } from './sizes';
+import { kFooterHeight } from './sizes';
 
 export const Footer = () => {
   return (
@@ -19,7 +19,7 @@ export const Footer = () => {
         color: 'var(--text-footer)',
       }}
     >
-      <p style={{ maxWidth: kPageMaxWidth }}>
+      <p style={{ maxWidth: 'var(--page-width)' }}>
         © 2017-{new Date().getFullYear()}&nbsp;
         <Link href="/" prefetch={false} style={{ color: 'inherit' }}>
           Del Wang

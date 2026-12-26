@@ -1,4 +1,7 @@
 :root {
+  --page-width: 640px;
+  --page-padding: 20px;
+  --radius-large: 27px;
   --background: #fff;
   --foreground: #000;
   --surface: #fafbfc;

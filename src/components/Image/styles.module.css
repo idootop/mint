@@ -11,15 +11,19 @@
 .inner img {
   width: 100%;
   object-fit: cover;
-  border-radius: 14px;
 }
 
-@media (max-width: 960px) {
-  .inner {
-    padding: 0;
+/* 只有宽屏上两侧留白的横幅使用圆角，铺满视口时保留直角。 */
+@media (width > 960px) {
+  .inner img {
+    border-radius: var(--radius-large);
   }
 
-  .inner img {
-    border-radius: 0;
+  /* 补偿连续圆角的收紧，保持与 Tab 相同的视觉半径。 */
+  @supports (corner-shape: superellipse(1.4)) {
+    .inner img {
+      border-radius: calc(var(--radius-large) * 1.25);
+      corner-shape: superellipse(1.4);
+    }
   }
 }

@@ -1,28 +1,22 @@
 .page {
-  max-width: 640px;
+  max-width: var(--page-width);
   margin: 0 auto;
 }
 
-@media (max-width: 640px) {
-  .page {
-    max-width: 100%;
-  }
-}
-
 .group {
-  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .groupTitle {
-  padding: 10px 20px;
+  padding: 10px var(--page-padding);
   font-size: 16px;
   font-weight: bold;
   color: var(--text-muted);
 }
 
 .item {
-  width: 100%;
-  padding: 10px 20px;
+  padding: 10px var(--page-padding);
   margin: 2px 0;
   border-radius: 4px;
 }
@@ -31,13 +25,26 @@
   background: var(--surface);
 }
 
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .title {
+  margin-right: 8px;
   font-size: 16px;
   font-weight: 500;
   color: var(--foreground);
 }
 
 .date {
+  flex-shrink: 0;
   font-size: 14px;
   color: var(--text-muted);
+}
+
+.description {
+  font-size: 14px;
+  color: var(--text-secondary);
 }

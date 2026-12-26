@@ -1,13 +1,8 @@
-import Link from 'next/link';
-
-import { Box } from '@/common/components/Box';
-import { Column } from '@/common/components/Flex';
-import { BannerImage } from '@/components/Image/BannerImage';
+import { CoverList } from '@/layouts/CoverList';
 import { getOGMetadata } from '@/utils/metadata';
 import { getPageLinkWithFrom, PageFrom } from '@/utils/page/from';
 
-import { getProjectsPinned, type Project } from '../_project';
-import styles from './styles.module.css';
+import { getProjectsPinned } from '../_project';
 
 // @ts-expect-error
 export const metadata = await getOGMetadata({
@@ -16,47 +11,17 @@ export const metadata = await getOGMetadata({
 });
 
 export default async function Page() {
-  return (
-    <Box width="100%">
-      {(await getProjectsPinned())
-        .filter((e) => !e.hidden)
-        .map((project, idx) => {
-          return (
-            <ProjectItem idx={idx} key={project.title} project={project} />
-          );
-        })}
-    </Box>
-  );
+  const items = (await getProjectsPinned())
+    .filter((project) => !project.hidden)
+    .map(({ path, emoji, title, description, cover }) => ({
+      href: getPageLinkWithFrom({ path, from: PageFrom.pinned }),
+      title: (
+        <>
+          {emoji} {title}
+        </>
+      ),
+      description,
+      cover,
+    }));
+  return <CoverList items={items} variant="projects" />;
 }
-
-const ProjectItem = async (props: { project: Project; idx: number }) => {
-  const { project, idx } = props;
-  const projectLink = getPageLinkWithFrom({
-    path: project.path,
-    from: PageFrom.pinned,
-  });
-  return (
-    <Link href={projectLink} prefetch={false}>
-      <Column
-        background={idx % 2 ? 'var(--surface)' : 'var(--background)'}
-        className={[
-          styles.project,
-          idx === 0 ? styles.projectFirst : undefined,
-        ]}
-      >
-        <span className={styles.projectTitle}>
-          {project.emoji} {project.title}
-        </span>
-        <span className={styles.projectDescription}>{project.description}</span>
-        {project.cover && (
-          <BannerImage
-            fetchPriority={idx === 0 ? 'high' : undefined}
-            loading={idx === 0 ? 'eager' : 'lazy'}
-            marginBottom="0px"
-            src={project.cover}
-          />
-        )}
-      </Column>
-    </Link>
-  );
-};

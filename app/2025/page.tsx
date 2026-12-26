@@ -1,4 +1,4 @@
-import { AnnualSummary } from '@/layouts/AnnualSummary';
+import { CoverList } from '@/layouts/CoverList';
 import { getOGMetadata } from '@/utils/metadata';
 
 import cover from './2025.webp';
@@ -13,14 +13,15 @@ export const metadata = await getOGMetadata({
 
 export default function Page() {
   return (
-    <AnnualSummary
+    <CoverList
       items={[
         {
-          name: '请回答 2025（动荡）',
-          path: '/posts/2025/year-end-review',
+          title: '请回答 2025（动荡）',
+          href: '/posts/2025/year-end-review',
           cover: cover.src,
         },
       ]}
+      variant="annual"
     />
   );
 }

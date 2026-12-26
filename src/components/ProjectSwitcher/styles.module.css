@@ -4,6 +4,7 @@ body:has(.dock) {
 }
 
 .dock {
+  --switcher-height: calc(2 * var(--radius-large));
   --pad: 5px;
   --switcher-bg: rgb(245 246 248 / 90%);
   --switcher-rim: #fffc;
@@ -63,7 +64,7 @@ body:has(.dock) {
 }
 
 .glass {
-  --lg-segmented-height: calc(44px + 2 * var(--pad));
+  --lg-segmented-height: var(--switcher-height);
   font-size: inherit;
 }
 
@@ -122,7 +123,7 @@ body:has(.dock) {
   z-index: 1;
   display: grid;
   place-items: center;
-  min-height: 44px;
+  min-height: calc(var(--switcher-height) - 2 * var(--pad));
   font-weight: 500;
   color: var(--switcher-text);
   border-radius: inherit;

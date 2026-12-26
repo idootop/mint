@@ -7,7 +7,7 @@ import { Expand, Row } from '@/common/components/Flex';
 import { IconGithub } from '@/components/Icon/IconGithub';
 import { IconLogo } from '@/components/Icon/IconLogo';
 
-import { kHeaderHeight, kPageMaxWidth, kPagePadding } from './sizes';
+import { kHeaderHeight } from './sizes';
 import styles from './styles.module.css';
 import { useDeploymentCheck } from './useDeploymentCheck';
 
@@ -25,9 +25,9 @@ export const Header = () => {
         <Row
           style={{
             margin: '0 auto',
-            padding: `0 ${kPagePadding}px`,
+            padding: '0 var(--page-padding)',
             height: kHeaderHeight,
-            maxWidth: kPageMaxWidth,
+            maxWidth: 'var(--page-width)',
           }}
         >
           <Link href="/" prefetch={getNavPrefetch(currentPath)}>

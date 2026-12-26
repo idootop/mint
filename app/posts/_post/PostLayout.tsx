@@ -1,11 +1,9 @@
-import { Suspense } from 'react';
-
 import { BaseImage } from '@/components/Image/BaseImage';
 import { MDXBody } from '@/components/MDX/MDXBody';
+import { DetailPage } from '@/layouts/DetailPage';
 import { PageFrom } from '@/utils/page/from';
 
 import { getPost, getPostContext } from '.';
-import { Footer } from './Footer';
 import styles from './styles.module.css';
 
 export async function PostLayout({ path, children }) {
@@ -20,14 +18,11 @@ export async function PostLayout({ path, children }) {
   };
 
   return (
-    <main className={styles.page}>
+    <DetailPage ctx={ctx}>
       {page.cover && <BaseImage src={page.cover} />}
       <h1 className={styles.title}>{page.title}</h1>
       <p className={styles.date}>{page.createAt}</p>
       <MDXBody>{children}</MDXBody>
-      <Suspense>
-        <Footer ctx={ctx} />
-      </Suspense>
-    </main>
+    </DetailPage>
   );
 }

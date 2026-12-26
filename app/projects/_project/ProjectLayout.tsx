@@ -1,14 +1,12 @@
-import { Suspense } from 'react';
-
 import { Button } from '@/components/Button';
 import { IconGithub } from '@/components/Icon/IconGithub';
 import { IconOpenLink } from '@/components/Icon/IconOpenLink';
 import { BaseImage } from '@/components/Image/BaseImage';
 import { MDXBody } from '@/components/MDX/MDXBody';
+import { DetailPage } from '@/layouts/DetailPage';
 import { PageFrom } from '@/utils/page/from';
 
 import { getProject, getProjectCategoryName, getProjectContext } from '.';
-import { Footer } from './Footer';
 import styles from './styles.module.css';
 
 export async function ProjectLayout({ path, children }) {
@@ -72,7 +70,7 @@ export async function ProjectLayout({ path, children }) {
     ) : undefined;
 
   return (
-    <main className={styles.page}>
+    <DetailPage ctx={ctx}>
       <MDXBody>
         {project.cover && <BaseImage marginBottom="0" src={project.cover} />}
         <p className={styles.title}>{project.title}</p>
@@ -85,9 +83,6 @@ export async function ProjectLayout({ path, children }) {
         {buttons}
         {children}
       </MDXBody>
-      <Suspense>
-        <Footer ctx={ctx} />
-      </Suspense>
-    </main>
+    </DetailPage>
   );
 }

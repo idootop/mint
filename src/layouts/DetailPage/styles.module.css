@@ -1,0 +1,49 @@
+.page {
+  max-width: var(--page-width);
+  padding: 0 var(--page-padding);
+  margin: 0 auto;
+}
+
+.footer {
+  width: 100%;
+  padding: 24px;
+  margin-top: 10px;
+  background: var(--pagination-background);
+}
+
+.footerLabel {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--pagination-label);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.footerLink a {
+  font-size: 24px;
+  font-weight: 700;
+  color: #fff;
+  text-align: center;
+}
+
+.footerLink + .footerLink {
+  margin-top: 24px;
+}
+
+@media (max-width: 960px) {
+  .footer {
+    padding: 22px;
+  }
+
+  .footerLabel {
+    margin-bottom: 4px;
+  }
+
+  .footerLink + .footerLink {
+    margin-top: 18px;
+  }
+
+  .footerLink a {
+    font-size: 22px;
+  }
+}

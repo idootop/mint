@@ -1,11 +1,8 @@
-import Link from 'next/link';
-
-import { Column, Expand, Row } from '@/common/components/Flex';
+import { GroupedList } from '@/layouts/GroupedList';
 import { getOGMetadata } from '@/utils/metadata';
 import { getPageLinkWithFrom, PageFrom } from '@/utils/page/from';
 
 import { getPostsGroupedByYear, getPostsPinned, type Post } from './_post';
-import styles from './styles.module.css';
 
 // @ts-expect-error
 export const metadata = await getOGMetadata({
@@ -13,62 +10,34 @@ export const metadata = await getOGMetadata({
   title: '博客',
 });
 
-export default async function Page() {
-  const pinned = await getPostsPinned();
-  return (
-    <Column className={styles.page}>
-      {pinned.length > 0 && (
-        <GroupedPost from={PageFrom.pinned} group="Pinned" posts={pinned} />
-      )}
-      {(await getPostsGroupedByYear()).map((e) => {
-        const posts = e.posts.filter((e) => !e.hidden);
-        return (
-          posts.length > 0 && (
-            <GroupedPost
-              from={PageFrom.all}
-              group={e.year}
-              key={e.year}
-              posts={posts}
-            />
-          )
-        );
-      })}
-    </Column>
-  );
+function postGroup(title: string, posts: Post[], from = PageFrom.all) {
+  return {
+    title,
+    items: posts.map(({ path, title, createAt }) => ({
+      href: getPageLinkWithFrom({ path, from }),
+      title,
+      date:
+        from === PageFrom.pinned
+          ? createAt.replaceAll('-', '.')
+          : createAt.slice(5),
+    })),
+  };
 }
 
-const GroupedPost = (props: {
-  group: string;
-  posts: Post[];
-  from: PageFrom;
-}) => {
-  const { group, posts, from } = props;
-  if (posts.length < 1) return;
+export default async function Page() {
+  const pinned = await getPostsPinned();
+  const years = await getPostsGroupedByYear();
   return (
-    <Column alignItems="start" className={styles.group}>
-      <span className={styles.groupTitle}>{group}</span>
-      {posts.map((post) => {
-        return <PostItem from={from} key={post.path} post={post} />;
-      })}
-    </Column>
+    <GroupedList
+      groups={[
+        postGroup('Pinned', pinned, PageFrom.pinned),
+        ...years.map(({ year, posts }) =>
+          postGroup(
+            year,
+            posts.filter((post) => !post.hidden),
+          ),
+        ),
+      ]}
+    />
   );
-};
-
-const PostItem = (props: { post: Post; from: PageFrom }) => {
-  const { post, from } = props;
-  const postLink = getPageLinkWithFrom({ path: post.path, from });
-  const postDate =
-    from === PageFrom.pinned
-      ? post.createAt.replaceAll('-', '.')
-      : post.createAt.substring(5);
-  return (
-    <Link className={styles.item} href={postLink} prefetch={false}>
-      <Row alignItems="center" width="100%">
-        <Expand marginRight="10px">
-          <span className={styles.title}>{post.title}</span>
-        </Expand>
-        <span className={styles.date}>{postDate}</span>
-      </Row>
-    </Link>
-  );
-};
+}

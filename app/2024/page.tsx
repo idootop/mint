@@ -1,4 +1,4 @@
-import { AnnualSummary } from '@/layouts/AnnualSummary';
+import { CoverList } from '@/layouts/CoverList';
 import { getOGMetadata } from '@/utils/metadata';
 
 import freedom from './images/freedom.png';
@@ -14,24 +14,25 @@ export const metadata = await getOGMetadata({
 
 export default function Page() {
   return (
-    <AnnualSummary
+    <CoverList
       items={[
         {
-          name: 'PART 1 #自由',
-          path: '/posts/2024/freedom',
+          title: 'PART 1 #自由',
+          href: '/posts/2024/freedom',
           cover: freedom.src,
         },
         {
-          name: 'PART 2 #趋势',
-          path: '/posts/2024/trending',
+          title: 'PART 2 #趋势',
+          href: '/posts/2024/trending',
           cover: trending.src,
         },
         {
-          name: 'PART 3 #未来',
-          path: '/posts/2024/future',
+          title: 'PART 3 #未来',
+          href: '/posts/2024/future',
           cover: future.src,
         },
       ]}
+      variant="annual"
     />
   );
 }
