@@ -1,5 +1,3 @@
-import { Fragment } from 'react';
-
 import { isEmpty } from './is';
 
 export function timestamp() {
@@ -75,10 +73,6 @@ export function range(start: number, end?: number) {
   return Array.from({ length: end - start }, (_, index) => start + index);
 }
 
-export function clamp(num: number, min: number, max: number): number {
-  return num < max ? (num > min ? num : min) : max;
-}
-
 export function toInt(str: string) {
   return parseInt(str, 10);
 }
@@ -148,18 +142,6 @@ export function removeEmpty<T = any>(data: T): T {
   }
   return res;
 }
-
-export const flattenChildren = (children: any) => {
-  return Array.isArray(children)
-    ? [].concat(
-        ...children.map((c) =>
-          c?.type === Fragment
-            ? flattenChildren(c.props.children)
-            : flattenChildren(c),
-        ),
-      )
-    : [children];
-};
 
 export const formatDate = (date: Date, fmt = 'yyyy-MM-dd hh:mm:ss'): string => {
   let result = fmt;

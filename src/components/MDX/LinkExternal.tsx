@@ -1,21 +1,37 @@
-'use client';
-
 import Link from 'next/link';
+import type { ComponentPropsWithoutRef } from 'react';
 
-import { useLocation } from '@/common/hooks/useLocation';
+import { kSiteMetadata } from '@/utils/metadata';
 
-export function LinkExternal(props: any) {
-  const { href, children, target, ...restProps } = props;
-  const location = useLocation();
-  const isSelf =
-    href?.startsWith('#') || href?.startsWith(location?.origin ?? '');
+const siteURL = new URL(kSiteMetadata.home);
+
+export function LinkExternal({
+  href = '#',
+  target,
+  rel,
+  ...props
+}: ComponentPropsWithoutRef<'a'>) {
+  const url = URL.parse(href, siteURL);
+  const isWeb = url?.protocol === 'https:' || url?.protocol === 'http:';
+  const external = isWeb && url.origin !== siteURL.origin;
+  const linkTarget = target ?? (external ? '_blank' : undefined);
+
+  // 只有站内页面需要 Next.js 的预取和客户端导航。
+  if (
+    isWeb &&
+    !external &&
+    !href.startsWith('#') &&
+    props.download == null &&
+    !target
+  ) {
+    return <Link href={href} rel={rel} {...props} />;
+  }
   return (
-    <Link
-      href={href ?? '#'}
-      target={target ?? (isSelf ? '_self' : '_blank')}
-      {...restProps}
-    >
-      {children}
-    </Link>
+    <a
+      href={href}
+      rel={rel ?? (linkTarget === '_blank' ? 'noopener noreferrer' : undefined)}
+      target={linkTarget}
+      {...props}
+    />
   );
 }

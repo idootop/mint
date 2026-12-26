@@ -1,43 +1,47 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { useRebuildRef } from './useRebuild';
-
-export const useIntersection = (options?: IntersectionObserverInit) => {
-  const intersectionRef = useRef<any>(null);
-  const rebuildRef = useRebuildRef();
-  const stateRef = useRef<{
-    isIntersected: boolean;
-    isIntersecting: boolean;
-    entry?: IntersectionObserverEntry;
-  }>({ isIntersected: false, isIntersecting: false });
+// 首次进入视口后停止观察，滚出视口时保留已加载的资源。
+export function useIntersection<T extends Element = HTMLElement>({
+  enabled = true,
+  root,
+  rootMargin,
+  scrollMargin,
+  threshold = 0.0001,
+}: IntersectionObserverInit & { enabled?: boolean } = {}) {
+  const intersectionRef = useRef<T>(null);
+  const [isIntersected, setIsIntersected] = useState(false);
+  // 调用方内联传入数组时，按阈值内容判断是否需要重新观察。
+  const thresholds = Array.isArray(threshold) ? threshold.join(',') : threshold;
 
   useEffect(() => {
-    if (!intersectionRef.current || stateRef.current.isIntersected) {
+    const element = intersectionRef.current;
+    if (!enabled || isIntersected || !element) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsIntersected(true);
       return;
     }
+
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          observer.unobserve(entry.target);
-          stateRef.current.isIntersected = true;
-          stateRef.current.isIntersecting = true;
-          rebuildRef.current();
-        } else {
-          stateRef.current.isIntersecting = false;
-          rebuildRef.current!();
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsIntersected(true);
         }
       },
       {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.0001,
-        ...options,
+        root,
+        rootMargin,
+        scrollMargin,
+        threshold:
+          typeof thresholds === 'string'
+            ? thresholds.split(',').map(Number)
+            : thresholds,
       },
     );
-    observer.observe(intersectionRef.current);
+    observer.observe(element);
     return () => observer.disconnect();
-  }, [options, rebuildRef]);
-  return { intersectionRef, ...stateRef.current };
-};
+  }, [enabled, isIntersected, root, rootMargin, scrollMargin, thresholds]);
+
+  return { intersectionRef, isIntersected };
+}

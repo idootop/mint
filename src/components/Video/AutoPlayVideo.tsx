@@ -16,12 +16,14 @@ export const AutoPlayVideo = ({
   onPlaying,
   ...props
 }: VideoProps & { lazy?: boolean }) => {
-  const { intersectionRef, isIntersected } = useIntersection();
+  const { intersectionRef, isIntersected } = useIntersection<HTMLVideoElement>({
+    enabled: lazy,
+  });
   const [blocked, setBlocked] = useState(false);
   const source = !lazy || isIntersected ? src : undefined;
 
   const play = useCallback(async () => {
-    const video: HTMLVideoElement | null = intersectionRef.current;
+    const video = intersectionRef.current;
     if (!video || !source) {
       return;
     }

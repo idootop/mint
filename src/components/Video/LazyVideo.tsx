@@ -6,12 +6,13 @@ import { useIntersection } from '@/common/hooks/useIntersection';
 import { BaseVideo } from './BaseVideo';
 
 export const LazyVideo = (props: VideoProps) => {
-  const { intersectionRef, isIntersected } = useIntersection();
+  const { intersectionRef, isIntersected } =
+    useIntersection<HTMLVideoElement>();
 
   return (
     <BaseVideo
-      ref={intersectionRef}
       {...props}
+      ref={intersectionRef}
       src={isIntersected ? props.src : undefined}
     />
   );

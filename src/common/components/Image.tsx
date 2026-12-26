@@ -9,7 +9,6 @@ import { type BoxProps, getBoxProps, getBoxStyle } from './Box';
 export interface ImageProps extends BoxProps {
   src: string;
   alt?: string;
-  onLoad?: ReactNode;
   onError?: ReactNode;
   placeholder?: string;
   blurDataURL?: string;
@@ -25,11 +24,10 @@ const getImageDimension = (value: unknown, styleValue: unknown) => {
   return isNumber(styleValue) ? styleValue : 0;
 };
 
-const Image = forwardRef((props: ImageProps, ref: any) => {
-  const [isLoaded, setIsLoaded] = useState(true);
-  const [isError, setIsError] = useState(false);
+const Image = forwardRef<HTMLImageElement, ImageProps>((props, ref) => {
+  const { src, alt = '', onError } = props;
+  const [failedSrc, setFailedSrc] = useState<string>();
 
-  const display = getBoxStyle(props, 'display', 'block');
   const boxProps = getBoxProps({
     ...props,
     width: props.width ?? 'auto',
@@ -39,58 +37,47 @@ const Image = forwardRef((props: ImageProps, ref: any) => {
       objectFit: 'cover',
       backgroundSize: 'cover',
       backgroundPosition: 'center',
-      display: isLoaded && !isError ? display : 'none',
+      display: getBoxStyle(props, 'display', 'block'),
     },
     includes: ['placeholder', 'blurDataURL'],
-    excludes: ['alt', 'src', 'onLoad', 'onError', 'loading', 'fetchPriority'],
+    excludes: ['alt', 'src', 'onError', 'loading', 'fetchPriority'],
   });
+  const width = getImageDimension(props.width, boxProps.style.width);
+  const height = getImageDimension(props.height, boxProps.style.height);
 
-  const _placeholder = (
-    <span
-      {...boxProps}
-      style={{
-        ...boxProps.style,
-        display: 'block',
-      }}
-    />
-  );
-
-  const {
-    src,
-    alt = '',
-    onLoad = _placeholder,
-    onError = _placeholder,
-  } = props;
-
-  if (isEmpty(src)) {
-    return onError;
+  if (isEmpty(src) || failedSrc === src) {
+    if (onError !== undefined) return onError;
+    // 用 viewBox 保留图片的固有比例，避免普通 span 在表格里撑宽列。
+    const viewBox = width && height ? `0 0 ${width} ${height}` : undefined;
+    const Placeholder = viewBox ? 'svg' : 'span';
+    return (
+      <Placeholder
+        aria-hidden={!alt}
+        aria-label={alt || undefined}
+        className={boxProps.className}
+        id={boxProps.id}
+        role="img"
+        style={boxProps.style}
+        viewBox={viewBox}
+      />
+    );
   }
 
   return (
-    <>
-      <NextImage
-        ref={ref}
-        {...boxProps}
-        alt={alt}
-        fetchPriority={props.fetchPriority}
-        height={getImageDimension(props.height, boxProps.style.height)}
-        loader={imgLoader}
-        loading={props.loading ?? 'lazy'}
-        onError={() => {
-          setIsLoaded(true);
-          setIsError(true);
-        }}
-        onLoad={() => {
-          setIsLoaded(true);
-          setIsError(false);
-        }}
-        src={src}
-        unoptimized
-        width={getImageDimension(props.width, boxProps.style.width)}
-      />
-      {!isLoaded ? onLoad : undefined}
-      {isError ? onError : undefined}
-    </>
+    <NextImage
+      ref={ref}
+      {...boxProps}
+      alt={alt}
+      fetchPriority={props.fetchPriority}
+      height={height}
+      loader={imgLoader}
+      loading={props.loading ?? 'lazy'}
+      onError={() => setFailedSrc(src)}
+      onLoad={failedSrc ? () => setFailedSrc(undefined) : undefined}
+      src={src}
+      unoptimized
+      width={width}
+    />
   );
 });
 
