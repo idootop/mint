@@ -9,6 +9,7 @@ import { IconLogo } from '@/components/Icon/IconLogo';
 
 import { kHeaderHeight, kPageMaxWidth, kPagePadding } from './sizes';
 import styles from './styles.module.css';
+import { useDeploymentCheck } from './useDeploymentCheck';
 
 // 项目列表页优先预取另一个列表，避免顶部导航占用弱网带宽。
 const getNavPrefetch = (path: string) =>
@@ -16,6 +17,7 @@ const getNavPrefetch = (path: string) =>
 
 export const Header = () => {
   const currentPath = usePathname() ?? '';
+  useDeploymentCheck(currentPath);
   const isHome = currentPath === '/';
   return (
     <>

@@ -5,6 +5,7 @@ FROM nginx:alpine
 
 # 自定义路由规则：支持 Next.js 静态导出的扁平 .html 结构
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY mint-static.conf /etc/nginx/mint-static.conf
 
 # 站点文件
 COPY . /usr/share/nginx/html/
@@ -30,6 +31,7 @@ RUN set -eu; \
 # 不要把构建用的元文件当成静态资源对外暴露
 RUN rm -f /usr/share/nginx/html/Dockerfile \
           /usr/share/nginx/html/nginx.conf \
+          /usr/share/nginx/html/mint-static.conf \
           /usr/share/nginx/html/.dockerignore
 
 CMD ["nginx", "-g", "daemon off;"]

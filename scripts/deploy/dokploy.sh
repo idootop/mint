@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Dokploy 部署：把 out/ + Dockerfile + nginx.conf 打成一个 zip，交给 Dokploy 构建并发布。
+# Dokploy 部署：把 out/、Dockerfile 和 Nginx 配置打成一个 zip，交给 Dokploy 构建并发布。
 #
 # 环境变量：
 #   DOKPLOY_URL       Dokploy 地址，如 https://dokploy.example.com（必填）
@@ -130,7 +130,7 @@ PY
 # ── 3. 打包 ──────────────────────────────────────────────────────────
 info '打压缩包…'
 (cd "$STAGE" && zip -q -r -X "$ZIP" .)
-(cd "$DOKPLOY_NGINX_DIR" && zip -q -X "$ZIP" Dockerfile nginx.conf)
+(cd "$DOKPLOY_NGINX_DIR" && zip -q -X "$ZIP" Dockerfile nginx.conf mint-static.conf)
 ls -lh "$ZIP"
 
 # ── 4. 触发构建 ──────────────────────────────────────────────────────
