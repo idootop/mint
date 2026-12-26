@@ -14,11 +14,11 @@ export const useIntersection = (options?: IntersectionObserverInit) => {
   }>({ isIntersected: false, isIntersecting: false });
 
   useEffect(() => {
-    if (!intersectionRef.current) {
+    if (!intersectionRef.current || stateRef.current.isIntersected) {
       return;
     }
     const observer = new IntersectionObserver(
-      async ([entry]) => {
+      ([entry]) => {
         if (entry.isIntersecting) {
           observer.unobserve(entry.target);
           stateRef.current.isIntersected = true;
@@ -37,11 +37,7 @@ export const useIntersection = (options?: IntersectionObserverInit) => {
       },
     );
     observer.observe(intersectionRef.current);
-    return () => {
-      if (intersectionRef.current) {
-        observer.unobserve(intersectionRef.current);
-      }
-    };
-  }, [options, rebuildRef.current]);
+    return () => observer.disconnect();
+  }, [options, rebuildRef]);
   return { intersectionRef, ...stateRef.current };
 };

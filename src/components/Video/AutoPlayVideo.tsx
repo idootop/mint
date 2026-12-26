@@ -1,48 +1,87 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import type { VideoProps } from '@/common/components/Video';
 import { useIntersection } from '@/common/hooks/useIntersection';
 
 import { BaseVideo } from './BaseVideo';
-import { LazyVideo } from './LazyVideo';
+import styles from './styles.module.css';
 
-export const AutoPlayVideo = (props: VideoProps & { lazy?: boolean }) => {
+export const AutoPlayVideo = ({
+  lazy = true,
+  autoPlay = true,
+  src,
+  onClick,
+  onPlaying,
+  ...props
+}: VideoProps & { lazy?: boolean }) => {
   const { intersectionRef, isIntersected } = useIntersection();
+  const [blocked, setBlocked] = useState(false);
+  const source = !lazy || isIntersected ? src : undefined;
+
+  const play = useCallback(async () => {
+    const video: HTMLVideoElement | null = intersectionRef.current;
+    if (!video || !source) {
+      return;
+    }
+
+    try {
+      await video.play();
+    } catch {
+      // 切换视频后，忽略上一个播放请求的失败。
+      if (
+        video === intersectionRef.current &&
+        video.getAttribute('src') === source &&
+        video.paused
+      ) {
+        setBlocked(true);
+      }
+    }
+  }, [intersectionRef, source]);
 
   useEffect(() => {
-    const autoPlay = () => {
-      if (isIntersected && intersectionRef.current) {
-        if (intersectionRef.current.paused) {
-          intersectionRef.current.play();
-        }
-      }
-    };
-    document.addEventListener('click', autoPlay);
-    return () => {
-      document.removeEventListener('click', autoPlay);
-    };
-  }, [intersectionRef, isIntersected]);
-
-  const _Video = props.lazy ? LazyVideo : BaseVideo;
+    setBlocked(false);
+    if (autoPlay && source) {
+      void play();
+    }
+  }, [autoPlay, source, play]);
 
   return (
-    <_Video
-      autoPlay
+    <BaseVideo
       loop
       muted
       playsInline
-      ref={intersectionRef}
       {...props}
-      src={isIntersected ? props.src : undefined}
-      style={{
-        backgroundImage: `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="32" viewBox="0 0 100 32" style="color-scheme: light dark"><text x="50" y="16" dominant-baseline="middle" text-anchor="middle" font-size="12" fill="CanvasText" fill-opacity=".55">点击查看</text></svg>')`,
-        backgroundPosition: 'center',
-        backgroundSize: '100px 32px',
-        backgroundRepeat: 'no-repeat',
-        ...props.style,
+      autoPlay={autoPlay}
+      onClick={(event) => {
+        onClick?.(event);
+        if (blocked && !event.defaultPrevented) {
+          void play();
+        }
       }}
+      onPlaying={(event) => {
+        setBlocked(false);
+        onPlaying?.(event);
+      }}
+      ref={intersectionRef}
+      src={source}
+      videoOverlay={
+        <button
+          aria-label="播放视频"
+          className={styles.playButton}
+          hidden={!blocked}
+          onClick={play}
+          type="button"
+        >
+          <svg aria-hidden="true" height="24" viewBox="0 0 24 24" width="24">
+            <path
+              d="M6 4.8a1 1 0 0 1 1.5-.86l12 7.2a1 1 0 0 1 0 1.72l-12 7.2A1 1 0 0 1 6 19.2z"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
+      }
     />
   );
 };
