@@ -5,7 +5,7 @@ import { getOGMetadata } from '@/utils/metadata';
 export const metadata = await getOGMetadata({
   path: '/',
   title: 'Del Wang',
-  description: '让科技充满爱（AI）',
+  description: 'Where the heart leads, the way follows.',
 });
 
 export default function Index() {
