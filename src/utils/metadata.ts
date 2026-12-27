@@ -4,7 +4,7 @@ export const kSiteMetadata = {
   home: 'https://del.wang',
   title: 'Del Wang',
   description: 'Where the heart leads, the way follows.',
-  image: '/public/cover.webp',
+  image: '/public/cover.jpg',
 };
 
 export async function getOGMetadata(props?: {

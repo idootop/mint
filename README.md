@@ -4,7 +4,7 @@
 
 我的个人网站源码：https://del.wang
 
-[![首页](public/cover.webp)](https://del.wang)
+[![首页](public/cover.jpg)](https://del.wang)
 
 ## License
 

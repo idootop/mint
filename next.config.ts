@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
   images: { unoptimized: true },
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],
   agentRules: false,
+  experimental: { agentUpgrade: false },
   staticPageGenerationTimeout: 1000,
 };
 
