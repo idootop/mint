@@ -1,17 +1,19 @@
-<!-- BEGIN:nextjs-agent-rules -->
+## 工程原则
 
-## This is NOT the Next.js you know
+- **轻量**：用最少的代码和依赖满足需求，避免冗余逻辑、过度抽象和过度设计。
+- **简单**：接口易用，行为可预期，降低使用成本和维护成本。
+- **高效**：在不显著增加复杂度的前提下，尽量提升性能，减小产物体积、内存占用和运行开销。
+- **清晰**：遵循业界惯例，命名直观、语义明确、无歧义。
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+## 开发规范
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+- **技术选型**：优先使用原生能力和标准库，必要时选用现代、主流、成熟的社区库和方案，避免重复造轮子。
+- **架构设计**：职责清晰，合理封装，复用共性逻辑，核心逻辑与 UI 解耦，便于调试、测试和扩展。
+- **开发体验**：接口、参数、命名和默认行为符合直觉，让常见场景尽可能简单。
+- **文档编写**：言简意赅，提供快速上手步骤和核心场景的示例代码，避免堆砌参数细节和冗长的解释说明。
 
-<!-- END:nextjs-agent-rules -->
+## 调试规范
 
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->
+1. **复现问题**：明确触发条件和复现步骤，收集有效证据。
+2. **定位根因**：基于证据验证假设，确认根因前禁止盲目修补。
+3. **修复验证**：针对根因做最小必要修改，按原复现步骤验证修复结果，并检查相关回归风险。
