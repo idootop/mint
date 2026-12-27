@@ -8,6 +8,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v7
       - name: 初始化 PNPM / Node 并安装依赖
@@ -15,15 +18,12 @@ jobs:
         with:
           runtime: node@26
           cache: true
-      - name: 初始化 Next.js 缓存
-        uses: actions/cache@v6
-        with:
-          path: |
-            ${{ github.workspace }}/.next/cache
-          # 只替换图片或音视频时也能保存新缓存，未改动的媒体沿用上次的编码结果。
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('app/**', 'src/**', 'public/**', 'scripts/**/*.ts', '*.ts', '*.tsx', 'tsconfig.json') }}
-          restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-
+      # actions/cache 隔离不同的发布标签，改用独立的构建产物跨标签恢复。
+      - name: 恢复媒体和 Turbopack 缓存
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/restore-cache.sh "${{ hashFiles('pnpm-lock.yaml') }}"
       - name: 准备 FFmpeg、FFprobe 和 SSIMULACRA2
         run: |
           sudo apt-get update
@@ -34,7 +34,32 @@ jobs:
           tar --lzip -xf jxl.tar.lz tools/ssimulacra2
           echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
       - name: 构建网站并校验媒体产物
-        run: pnpm build
+        id: build
+        run: |
+          pnpm build
+          marker="$RUNNER_TEMP/media-restored"
+          if [[ -f "$marker" && -z "$(find .next/cache/mint-media -newer "$marker" -print -quit)" ]]; then
+            echo "media-unchanged=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: 保存媒体缓存
+        if: steps.build.outputs.media-unchanged != 'true'
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: mint-media
+          path: .next/cache/mint-media
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 90
+      - name: 保存 Turbopack 缓存
+        uses: actions/upload-artifact@v7
+        continue-on-error: true
+        with:
+          name: turbopack-${{ hashFiles('pnpm-lock.yaml') }}
+          path: .next/cache/turbopack
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 7
       - name: 上传构建产物
         uses: actions/upload-artifact@v7
         with:
