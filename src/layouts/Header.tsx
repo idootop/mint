@@ -8,9 +8,9 @@ import { Expand, Row } from '@/common/components/Flex';
 import { IconGithub } from '@/components/Icon/IconGithub';
 import { IconLogo } from '@/components/Icon/IconLogo';
 
+import { useDeploymentCheck } from '../hooks/useDeploymentCheck';
 import { kHeaderHeight } from './sizes';
 import styles from './styles.module.css';
-import { useDeploymentCheck } from './useDeploymentCheck';
 
 // 项目列表页优先预取另一个列表，避免顶部导航占用弱网带宽。
 const getNavPrefetch = (path: string) =>
