@@ -5,10 +5,10 @@ import { useCallback, useEffect, useState } from 'react';
 import type { VideoProps } from '@/common/components/Video';
 import { useIntersection } from '@/common/hooks/useIntersection';
 
-import { BaseVideo } from './BaseVideo';
+import { BaseVideoView } from './BaseVideoView';
 import styles from './styles.module.css';
 
-export const AutoPlayVideo = ({
+export const AutoPlayVideoView = ({
   lazy = true,
   autoPlay = true,
   src,
@@ -18,6 +18,7 @@ export const AutoPlayVideo = ({
 }: VideoProps & { lazy?: boolean }) => {
   const { intersectionRef, isIntersected } = useIntersection<HTMLVideoElement>({
     enabled: lazy,
+    threshold: 0.5,
   });
   const [blocked, setBlocked] = useState(false);
   const source = !lazy || isIntersected ? src : undefined;
@@ -50,7 +51,7 @@ export const AutoPlayVideo = ({
   }, [autoPlay, source, play]);
 
   return (
-    <BaseVideo
+    <BaseVideoView
       loop
       muted
       playsInline

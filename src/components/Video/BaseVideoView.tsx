@@ -2,7 +2,7 @@ import { forwardRef, type ReactNode } from 'react';
 
 import { Video, type VideoProps } from '@/common/components/Video';
 
-const BaseVideo = forwardRef(
+const BaseVideoView = forwardRef(
   (
     props: VideoProps & {
       alt?: string;
@@ -44,6 +44,6 @@ const BaseVideo = forwardRef(
   },
 );
 
-BaseVideo.displayName = 'BaseVideo';
+BaseVideoView.displayName = 'BaseVideoView';
 
-export { BaseVideo };
+export { BaseVideoView };

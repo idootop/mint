@@ -1,19 +1,22 @@
-import type { BoxProps } from '@/common/components/Box';
+import type { ComponentProps, CSSProperties } from 'react';
 
-import { BaseImage } from './BaseImage';
+import { BaseImageView } from './BaseImageView';
 import styles from './styles.module.css';
 
-export const BannerImage = (
-  props: { outerStyle?: any; innerStyle?: any } & BoxProps,
+export const BannerImageView = (
+  props: ComponentProps<typeof BaseImageView> & {
+    outerStyle?: CSSProperties;
+    innerStyle?: CSSProperties;
+  },
 ) => {
-  const { outerStyle, innerStyle, ...imgProps } = props as any;
+  const { outerStyle, innerStyle, ...imgProps } = props;
   return (
     <div className={styles.outer} style={{ ...outerStyle }}>
       <div
         className={styles.inner}
         style={{ maxWidth: '960px', ...innerStyle }}
       >
-        <BaseImage
+        <BaseImageView
           {...imgProps}
           style={{
             maxHeight: '540px',

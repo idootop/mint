@@ -27,6 +27,7 @@ const withMDX = configMDX({
 
 const nextConfig: NextConfig = {
   output: 'export',
+  staticPageGenerationTimeout: 1000,
   generateBuildId: () => 'mint-v2',
   images: { unoptimized: true },
   pageExtensions: ['js', 'jsx', 'md', 'mdx', 'ts', 'tsx'],

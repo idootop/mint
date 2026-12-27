@@ -23,24 +23,40 @@ export function useIntersection<T extends Element = HTMLElement>({
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setIsIntersected(true);
-        }
-      },
-      {
-        root,
-        rootMargin,
-        scrollMargin,
-        threshold:
-          typeof thresholds === 'string'
-            ? thresholds.split(',').map(Number)
-            : thresholds,
-      },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
+    let observer: IntersectionObserver;
+    const observe = () => {
+      // 超长竖屏视频可能永远无法显示自身的一半，按能容纳的高度计算。
+      const height = element.getBoundingClientRect().height;
+      const viewport =
+        root instanceof Element ? root.clientHeight : window.innerHeight;
+      const ratio = height > viewport ? viewport / height : 1;
+      const values = String(thresholds)
+        .split(',')
+        .map((value) => Number(value) * ratio);
+      const minimum = Math.min(...values);
+      observer?.disconnect();
+      observer = new IntersectionObserver(
+        (entries) => {
+          // 首次回调即使未达到 threshold，isIntersecting 也可能为 true。
+          if (
+            entries.some(
+              (entry) =>
+                entry.isIntersecting && entry.intersectionRatio >= minimum,
+            )
+          ) {
+            setIsIntersected(true);
+          }
+        },
+        { root, rootMargin, scrollMargin, threshold: values },
+      );
+      observer.observe(element);
+    };
+    observe();
+    window.addEventListener('resize', observe);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', observe);
+    };
   }, [enabled, isIntersected, root, rootMargin, scrollMargin, thresholds]);
 
   return { intersectionRef, isIntersected };

@@ -8,6 +8,11 @@ import styles from './styles.module.css';
 
 export type DetailContext = Record<PageFrom, PageContext<PageMetadata>>;
 
+const forNavigation = ({ previous, next }: PageContext<PageMetadata>) => ({
+  previous: previous && { path: previous.path, title: previous.title },
+  next: next && { path: next.path, title: next.title },
+});
+
 export function DetailPage({
   children,
   ctx,
@@ -19,7 +24,12 @@ export function DetailPage({
     <main className={styles.page}>
       {children}
       <Suspense>
-        <PageNavigation ctx={ctx} />
+        <PageNavigation
+          ctx={{
+            all: forNavigation(ctx.all),
+            pinned: forNavigation(ctx.pinned),
+          }}
+        />
       </Suspense>
     </main>
   );

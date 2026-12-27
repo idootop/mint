@@ -22,7 +22,8 @@ const Video = forwardRef((props: VideoProps, ref: any) => {
     loop = false,
     controls = false,
     playsInline = false,
-    preload = 'auto',
+    poster,
+    preload = autoPlay ? 'auto' : 'none',
     ...rest
   } = props;
 
@@ -43,6 +44,7 @@ const Video = forwardRef((props: VideoProps, ref: any) => {
       loop={loop}
       muted={muted}
       playsInline={playsInline}
+      poster={poster}
       preload={preload}
       src={src}
     />

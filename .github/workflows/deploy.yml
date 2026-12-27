@@ -20,12 +20,20 @@ jobs:
         with:
           path: |
             ${{ github.workspace }}/.next/cache
-          # Generate a new cache whenever packages or source files change.
-          key: ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ hashFiles('**/*.ts', '**/*.tsx', '**/*.mdx') }}
-          # If source files changed but packages didn't, rebuild from a prior cache.
+          # 只替换图片或音视频时也能保存新缓存，未改动的媒体沿用上次的编码结果。
+          key: ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('app/**', 'src/**', 'public/**', 'scripts/**/*.ts', '*.ts', '*.tsx', 'tsconfig.json') }}
           restore-keys: |
-            ${{ runner.os }}-nextjs-${{ hashFiles('**/pnpm-lock.yaml') }}-
-      - name: 构建网站
+            ${{ runner.os }}-nextjs-${{ hashFiles('pnpm-lock.yaml') }}-
+      - name: 准备 FFmpeg、FFprobe 和 SSIMULACRA2
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg lzip
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o jxl.tar.lz https://github.com/libjxl/libjxl/releases/download/v0.12.0/jxl-linux-x86_64-static.tar.lz
+          echo "5318a1ea40adad76d023e0c17a03d4627f8282f83cb2b575e69be8e74f1ff456  jxl.tar.lz" | sha256sum -c -
+          tar --lzip -xf jxl.tar.lz tools/ssimulacra2
+          echo "$RUNNER_TEMP/tools" >> "$GITHUB_PATH"
+      - name: 构建网站并校验媒体产物
         run: pnpm build
       - name: 上传构建产物
         uses: actions/upload-artifact@v7

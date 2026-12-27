@@ -22,7 +22,7 @@ const Audio = forwardRef((props: AudioProps, ref: any) => {
     loop = false,
     controls = true,
     playsInline = false,
-    preload = 'auto',
+    preload = autoPlay ? 'auto' : 'none',
     ...rest
   } = props;
 

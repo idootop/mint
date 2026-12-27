@@ -1,59 +1,167 @@
-import { openAsBlob } from 'node:fs';
-import { createFile, MP4BoxBuffer } from 'mp4box';
+import { readFile } from 'node:fs/promises';
+import sharp from 'sharp';
+
+import type { VideoProps } from '@/common/components/Video';
 
 import { assetURL2LocalPath } from './assets';
+import { encodeFirstPassing, ffmpeg, probeStream, transcode } from './ffmpeg';
+import { selectWebp, webpOptions, withReference } from './image-quality';
+import { cachedMedia, saveMedia } from './media';
+import { qualityPolicy, videoPolicy } from './media-policy';
 
-type VideoSize = { width: number; height: number };
-
-const kVideoSizes = new Map<string, Promise<VideoSize | undefined>>();
-
-async function readVideoSize(filePath: string): Promise<VideoSize | undefined> {
-  const file = await openAsBlob(filePath);
-  const mp4 = createFile();
-  let offset = 0;
-
-  // moov 可能在文件末尾，按解析器给出的偏移跳过视频数据。
-  while (offset < file.size) {
-    const chunk = await file.slice(offset, offset + 64 * 1024).arrayBuffer();
-    const next = mp4.appendBuffer(MP4BoxBuffer.fromArrayBuffer(chunk, offset));
-    if (mp4.moov) {
-      break;
-    }
-    if (next <= offset) {
-      return;
-    }
-    offset = next;
-  }
-
-  const track = mp4.getInfo().videoTracks?.[0];
-  if (!track) {
-    return;
-  }
-
-  // 轨道显示尺寸已考虑非方形像素，旋转 90° 或 270° 时还需交换宽高。
-  const width = Math.round(track.track_width);
-  const height = Math.round(track.track_height);
-  if (width > 0 && height > 0) {
-    return track.matrix[0] === 0 && track.matrix[1] !== 0
-      ? { width: height, height: width }
-      : { width, height };
-  }
+interface VideoStream {
+  width: number;
+  height: number;
+  codec_name?: string;
+  pix_fmt?: string;
+  nb_frames?: string;
+  sample_aspect_ratio?: string;
+  tags?: { rotate?: string };
+  side_data_list?: { rotation?: number }[];
 }
 
-export function processVideo(src?: string) {
-  const filePath = assetURL2LocalPath(src?.split(/[?#]/, 1)[0]);
-  if (!filePath || !/\.(mp4|mov|m4v|3gp)$/i.test(filePath)) {
-    return;
-  }
+function rotation(stream: VideoStream) {
+  return (
+    stream.side_data_list?.find((side) => side.rotation != null)?.rotation ??
+    Number(stream.tags?.rotate ?? 0)
+  );
+}
 
-  let task = kVideoSizes.get(filePath);
-  if (!task) {
-    task = readVideoSize(filePath).catch(() => {
-      // 开发时资源可能尚未写入磁盘，允许后续渲染重试。
-      kVideoSizes.delete(filePath);
-      return undefined;
+export function displaySize(stream: VideoStream) {
+  const [x, y] = stream.sample_aspect_ratio?.split(':').map(Number) ?? [];
+  const width = Math.round(stream.width * (x > 0 && y > 0 ? x / y : 1));
+  const height = stream.height;
+  if (!(width > 0 && height > 0)) return;
+  return Math.abs(rotation(stream)) % 180 === 90
+    ? { width: height, height: width }
+    : { width, height };
+}
+
+// 逐帧比较亮度和色度，同时限制低分帧。帧数不齐时不能靠较短的片段通过。
+export function videoScore(log: string, frames: number) {
+  const scores = Array.from(log.matchAll(/All:([-\d.]+)/g), (m) =>
+    Number(m[1]),
+  );
+  if (
+    scores.length !== frames ||
+    !scores.length ||
+    scores.some((v) => !Number.isFinite(v) || v > 1)
+  )
+    return;
+  scores.sort((a, b) => a - b);
+  const mean = scores.reduce((sum, v) => sum + v, 0) / scores.length;
+  const p05 = scores[Math.floor((scores.length - 1) * 0.05)];
+  if (mean >= videoPolicy.minimumMean && p05 >= videoPolicy.minimumP05)
+    return { mean, p05 };
+}
+
+async function encodeVideo(file: string, stream: VideoStream) {
+  const copy = ['-map', '0', '-c', 'copy', '-movflags', '+faststart'];
+  const remux = await transcode(file, copy, 'mp4');
+  const frames = Number(stream.nb_frames);
+  if (
+    stream.codec_name === 'h264' &&
+    ['yuv420p', 'yuvj420p'].includes(stream.pix_fmt ?? '') &&
+    !rotation(stream) &&
+    frames > 0
+  ) {
+    const src = await encodeFirstPassing(file, {
+      format: 'mp4',
+      limit: remux.length,
+      levels: videoPolicy.crfs,
+      args: (crf) => [
+        ...copy,
+        '-c:v:0',
+        'libx264',
+        '-preset',
+        videoPolicy.preset,
+        '-threads:v:0',
+        '2',
+        '-crf:v:0',
+        String(crf),
+        '-fps_mode:v:0',
+        'passthrough',
+      ],
+      async assess(output, crf) {
+        const { stdout } = await ffmpeg([
+          '-v',
+          'error',
+          '-i',
+          file,
+          '-i',
+          output,
+          '-filter_complex',
+          '[0:v:0]settb=AVTB,setpts=PTS-STARTPTS[ref];[1:v:0]settb=AVTB,setpts=PTS-STARTPTS[out];[out][ref]ssim=stats_file=-:shortest=1',
+          '-an',
+          '-f',
+          'null',
+          '-',
+        ]);
+        const score = videoScore(stdout, frames);
+        if (score) return { crf, ...score };
+      },
     });
-    kVideoSizes.set(filePath, task);
+    if (src) return { src };
   }
-  return task;
+  return { src: await saveMedia(remux, 'mp4', { remux: true }) };
+}
+
+async function createPoster(file: string, data: Buffer) {
+  const recipe = {
+    posterWidth: 480,
+    qualityPolicy,
+    webpOptions,
+    sharp: sharp.versions,
+  };
+  return cachedMedia(data, recipe, async () => {
+    const png = await transcode(
+      file,
+      ['-frames:v', '1', '-vf', `scale=min(${recipe.posterWidth}\\,iw):-2`],
+      'png',
+    );
+    // 统一用 Sharp 输出 sRGB PNG，避免 FFmpeg 的颜色标签影响同尺寸评分。
+    const { data: frame, info } = await sharp(png)
+      .png()
+      .toBuffer({ resolveWithObject: true });
+    const lossless = await sharp(frame).webp({ lossless: true }).toBuffer();
+    const poster =
+      Math.min(info.width, info.height) < 8
+        ? undefined
+        : await withReference(frame, (measure) =>
+            selectWebp(frame, measure, lossless.length),
+          );
+    return {
+      poster: await saveMedia(
+        poster?.buffer ?? lossless,
+        'webp',
+        poster ?? { lossless: true },
+      ),
+    };
+  });
+}
+
+export async function prepareVideo(props: VideoProps & { src: string }) {
+  const file = assetURL2LocalPath(props.src);
+  if (!file || !/\.(mp4|mov|m4v|3gp|webm|mkv)$/i.test(file)) return;
+  const dev = process.env.NODE_ENV === 'development';
+  const stream = await probeStream<VideoStream>(file, 'v:0').catch((error) => {
+    if (!dev) throw error;
+    return undefined;
+  });
+  if (!stream) return;
+  const size = displaySize(stream);
+  const dimensions = size && {
+    width: props.width ?? size.width,
+    aspectRatio: props.aspectRatio ?? size.width / size.height,
+  };
+  if (dev || !/\.mp4$/i.test(file)) return dimensions;
+  const data = await readFile(file);
+  const video = await cachedMedia(data, videoPolicy, () =>
+    encodeVideo(file, stream),
+  );
+  const poster =
+    props.controls && !props.autoPlay && !props.poster
+      ? await createPoster(file, data)
+      : undefined;
+  return { ...dimensions, ...video, ...poster };
 }

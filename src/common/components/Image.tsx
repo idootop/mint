@@ -8,6 +8,7 @@ import { type BoxProps, getBoxProps, getBoxStyle } from './Box';
 
 export interface ImageProps extends BoxProps {
   src: string;
+  avifSrc?: string;
   alt?: string;
   onError?: ReactNode;
   placeholder?: string;
@@ -25,11 +26,14 @@ const getImageDimension = (value: unknown, styleValue: unknown) => {
 };
 
 const Image = forwardRef<HTMLImageElement, ImageProps>((props, ref) => {
-  const { src, alt = '', onError } = props;
+  const { avifSrc, ...imageProps } = props;
+  const { src, alt = '', onError } = imageProps;
+  const [failedAvif, setFailedAvif] = useState<string>();
+  const useAvif = avifSrc && failedAvif !== avifSrc;
   const [failedSrc, setFailedSrc] = useState<string>();
 
   const boxProps = getBoxProps({
-    ...props,
+    ...imageProps,
     width: props.width ?? 'auto',
     height: props.height ?? 'auto',
     style: {
@@ -63,7 +67,7 @@ const Image = forwardRef<HTMLImageElement, ImageProps>((props, ref) => {
     );
   }
 
-  return (
+  const image = (
     <NextImage
       ref={ref}
       {...boxProps}
@@ -72,12 +76,27 @@ const Image = forwardRef<HTMLImageElement, ImageProps>((props, ref) => {
       height={height}
       loader={imgLoader}
       loading={props.loading ?? 'lazy'}
-      onError={() => setFailedSrc(src)}
+      onError={(event) => {
+        // 即使浏览器声明支持 AVIF，网络或解码失败时仍重试一次回退图。
+        if (useAvif && event.currentTarget.currentSrc.endsWith(avifSrc)) {
+          setFailedAvif(avifSrc);
+        } else {
+          setFailedSrc(src);
+        }
+      }}
       onLoad={failedSrc ? () => setFailedSrc(undefined) : undefined}
       src={src}
       unoptimized
       width={width}
     />
+  );
+  return useAvif ? (
+    <picture>
+      <source srcSet={avifSrc} type="image/avif" />
+      {image}
+    </picture>
+  ) : (
+    image
   );
 });
 

@@ -1,102 +1,59 @@
-/**
- * 清理产物里没有被引用的图片。
- *
- * 背景：文中超过 200 KB 的 jpg/png 会被压缩成 compressions/<sha256>.webp，
- * 页面引用的是压缩版；但 Next 的 loader 仍会把原图拷一份到
- * _next/static/media/<name>.<hash>.<ext>，这份从来不会被引用。
- *
- * 做法：扫描产物里所有可能出现引用的文件（html/txt/js/css/xml），
- * 把 _next/static/media 下没有出现在任何引用中的文件删掉。
- * 只动 media 目录，其余文件一概不碰。
- */
-import { readdir, readFile, rm, stat } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { copyFile, mkdir, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 
+import { mediaCache } from '@/utils/media';
+
+import type { MediaReferences } from './collect-media';
 import type { BuildTask } from './run-tasks';
 
-const kOutDir = 'out';
-const kMediaDir = path.join(kOutDir, '_next', 'static', 'media');
-/** 可能包含引用的产物类型 */
-const kScanDirs = ['', '_next'];
-const kScanExt = ['.html', '.txt', '.js', '.css', '.xml'];
-/** 产物清单记录的是全部文件名，不能当作"引用" */
-const kManifestName = 'manifest.json';
-
-/** 递归收集需要扫描引用的文件 */
-const listScanFiles = async (): Promise<string[]> => {
-  const result: string[] = [];
-  const walk = async (current: string) => {
-    const entries = await readdir(current, { withFileTypes: true });
-    for (const entry of entries) {
-      const full = path.join(current, entry.name);
-      if (entry.isDirectory()) {
-        // media 目录本身只放图片，不需要从中找引用
-        if (path.resolve(full) === path.resolve(kMediaDir)) {
-          continue;
-        }
-        await walk(full);
-      } else if (
-        entry.name !== kManifestName &&
-        kScanExt.includes(path.extname(entry.name))
-      ) {
-        result.push(full);
-      }
-    }
-  };
-  for (const dir of kScanDirs) {
-    const target = path.join(kOutDir, dir);
-    try {
-      await stat(target);
-      await walk(target);
-    } catch {
-      // 目录不存在就跳过
-    }
+// Next 会复制导入的原文件和整个 public 目录。只处理导出目录中的副本。
+export async function publishMedia(
+  outDir: string,
+  { refs }: MediaReferences,
+  cacheDir = mediaCache,
+) {
+  let published = 0;
+  await mkdir(path.join(outDir, 'compressions'), { recursive: true });
+  for (const key of refs.keys()) {
+    if (!key.startsWith('compressions/')) continue;
+    const target = path.join(outDir, key);
+    if (!existsSync(target))
+      await copyFile(path.join(cacheDir, path.basename(key)), target);
+    published++;
   }
-  return result;
-};
-
-const cleanupOrphanMedia = async () => {
-  const mediaDir = path.join(process.cwd(), kMediaDir);
-  let mediaFiles: string[];
-  try {
-    mediaFiles = await readdir(mediaDir);
-  } catch {
-    console.log('⏭️  没有 _next/static/media，跳过');
-    return;
-  }
-  if (mediaFiles.length === 0) {
-    return;
-  }
-
-  const scanFiles = await listScanFiles();
-  const blob = (
-    await Promise.all(
-      scanFiles.map((file) => readFile(file, 'utf8').catch(() => '')),
-    )
-  ).join('\n');
 
   let removed = 0;
   let bytes = 0;
-  for (const name of mediaFiles) {
-    if (blob.includes(name)) {
-      continue;
+  for (const prefix of ['compressions', '_next/static/media']) {
+    const dir = path.join(outDir, prefix);
+    if (!existsSync(dir)) continue;
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      if (!entry.isFile() || refs.has(`${prefix}/${entry.name}`)) continue;
+      // 不碰字体、下载附件等未参与转码的文件。
+      if (
+        prefix === 'compressions'
+          ? !/^[0-9a-f]{64}\./.test(entry.name)
+          : !/\.(?:jpe?g|png|webp|avif|gif|ico|mp4|mp3|wav)$/i.test(entry.name)
+      )
+        continue;
+      const file = path.join(dir, entry.name);
+      bytes += (await stat(file)).size;
+      await rm(file);
+      removed++;
     }
-    const full = path.join(mediaDir, name);
-    const size = (await stat(full)).size;
-    await rm(full, { force: true });
-    removed += 1;
-    bytes += size;
   }
-  if (removed > 0) {
-    console.log(
-      `💾 清理未引用的图片 ${removed} 个（${(bytes / 1024 / 1024).toFixed(1)} MB）`,
-    );
-  } else {
-    console.log('💾 没有需要清理的图片');
-  }
-};
+  return { published, removed, bytes };
+}
 
 export const mediaCleanupTask: BuildTask = {
-  name: '清理未引用的图片',
-  run: cleanupOrphanMedia,
+  name: '发布引用的媒体并清理冗余文件',
+  async run({ media }) {
+    assert.ok(media, '清理前需要先收集媒体引用');
+    const { published, removed, bytes } = await publishMedia('out', media);
+    console.log(
+      `💾 发布 ${published} 个衍生文件，清理 ${removed} 个未引用文件（${(bytes / 1e6).toFixed(2)} MB）`,
+    );
+  },
 };

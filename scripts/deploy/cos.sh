@@ -65,6 +65,7 @@ types = {
     ".js": "application/javascript", ".mjs": "application/javascript",
     ".css": "text/css", ".xml": "application/xml", ".json": "application/json",
     ".svg": "image/svg+xml", ".webp": "image/webp", ".avif": "image/avif",
+    ".mp3": "audio/mpeg", ".mp4": "video/mp4",
     ".woff": "font/woff", ".woff2": "font/woff2", ".wasm": "application/wasm",
 }
 

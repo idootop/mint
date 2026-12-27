@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 
 import { Audio, type AudioProps } from '@/common/components/Audio';
 
-const BaseAudio = forwardRef(
+const BaseAudioView = forwardRef(
   (
     props: AudioProps & {
       alt?: string;
@@ -33,6 +33,6 @@ const BaseAudio = forwardRef(
   },
 );
 
-BaseAudio.displayName = 'BaseAudio';
+BaseAudioView.displayName = 'BaseAudioView';
 
-export { BaseAudio };
+export { BaseAudioView };

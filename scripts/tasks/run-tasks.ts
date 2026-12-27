@@ -5,10 +5,21 @@
  * prebuild / postbuild 只负责把任务收集成列表。
  */
 
+import type { MediaReferences } from './collect-media';
+import type { TextHashes } from './manifest';
+
+// 仅在本轮构建的任务间传递，不写入发布目录，也不跨构建复用。
+export interface BuildContext {
+  media?: MediaReferences;
+  textHashes?: TextHashes;
+  junk?: string[];
+  manifest?: Record<string, string>;
+}
+
 export interface BuildTask {
   /** 任务名，用于日志 */
   name: string;
-  run: () => Promise<void> | void;
+  run: (context: BuildContext) => Promise<void> | void;
 }
 
 /** 按顺序串行执行任务，任一任务抛错即中止 */
@@ -22,11 +33,12 @@ export const runTasks = async (
     return;
   }
   console.log(`▶️  ${label}任务：${tasks.length} 个\n`);
+  const context: BuildContext = {};
   const startedAt = Date.now();
   for (const [index, task] of tasks.entries()) {
     const begin = Date.now();
     try {
-      await task.run();
+      await task.run(context);
     } catch (error) {
       console.error(`\n❌ [${index + 1}/${tasks.length}] ${task.name} 失败：`);
       console.error(error instanceof Error ? error.stack : String(error));

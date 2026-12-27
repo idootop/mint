@@ -3,14 +3,14 @@
 import type { AudioProps } from '@/common/components/Audio';
 import { useIntersection } from '@/common/hooks/useIntersection';
 
-import { BaseAudio } from './BaseAudio';
+import { BaseAudioView } from './BaseAudioView';
 
-export const LazyAudio = (props: AudioProps) => {
+export const LazyAudioView = (props: AudioProps) => {
   const { intersectionRef, isIntersected } =
     useIntersection<HTMLAudioElement>();
 
   return (
-    <BaseAudio
+    <BaseAudioView
       playsInline
       {...props}
       ref={intersectionRef}

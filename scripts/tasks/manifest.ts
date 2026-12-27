@@ -15,70 +15,77 @@
  * 清单本身也参与上传（不过不放进 files 映射里，避免自我引用）。
  */
 import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { readdir, writeFile } from 'node:fs/promises';
+import { createReadStream, type Dirent } from 'node:fs';
+import { readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { BuildTask } from './run-tasks';
+import { isJunk } from './junk-cleanup';
+import type { BuildContext, BuildTask } from './run-tasks';
 
 const kOutDir = 'out';
 const kManifestName = 'manifest.json';
-/** 清单里记录的文件在 COS 上的 key 前缀，部署脚本据此定位 */
 const kManifestVersion = 1;
 
-/** 不该出现在产物里的文件（macOS 系统垃圾等） */
-const isIgnored = (relative: string) =>
-  relative
-    .split('/')
-    .some(
-      (segment) =>
-        segment === '.DS_Store' ||
-        segment === 'Thumbs.db' ||
-        segment === '.gitkeep',
-    );
+export type TextHashes = Map<string, { digest: string; version: string }>;
 
-const hashFile = (file: string) =>
-  new Promise<string>((resolve, reject) => {
-    const hash = createHash('sha256');
-    const stream = createReadStream(file);
-    stream.once('error', reject);
-    stream.on('data', (chunk) => hash.update(chunk));
-    stream.once('end', () => resolve(`sha256:${hash.digest('hex')}`));
-  });
+async function fileVersion(file: string) {
+  const { ino, size, mtimeNs, ctimeNs } = await stat(file, { bigint: true });
+  return `${ino}:${size}:${mtimeNs}:${ctimeNs}`;
+}
 
-const collect = async (root: string) => {
+// 引用扫描需要解码文本，部署清单则必须按原始字节计算，不能对解码后的字符串取哈希。
+export async function readTextAndHash(file: string, hashes: TextHashes) {
+  const version = await fileVersion(file);
+  const data = await readFile(file);
+  const digest = `sha256:${createHash('sha256').update(data).digest('hex')}`;
+  hashes.set(path.resolve(file), { digest, version });
+  return data.toString('utf8');
+}
+
+async function hashFile(file: string) {
+  const hash = createHash('sha256');
+  const stream = createReadStream(file);
+  for await (const chunk of stream) hash.update(chunk);
+  return { digest: `sha256:${hash.digest('hex')}`, size: stream.bytesRead };
+}
+
+export async function collectManifestFiles(
+  root: string,
+  { textHashes, media }: BuildContext = {},
+) {
   const files: Record<string, string> = {};
-  const walk = async (dir: string) => {
-    const entries = await readdir(dir, { withFileTypes: true });
-    await Promise.all(
-      entries.map(async (entry) => {
-        const absolute = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          await walk(absolute);
-          return;
-        }
-        if (!entry.isFile()) {
-          return;
-        }
-        const relative = path
-          .relative(root, absolute)
-          .split(path.sep)
-          .join('/');
-        // 清单自身不入表，避免自引用；系统垃圾文件也不记录（部署时同样会跳过）
-        if (relative === kManifestName || isIgnored(relative)) {
-          return;
-        }
-        files[relative] = await hashFile(absolute);
-      }),
-    );
-  };
-  await walk(root);
-  return files;
-};
+  const addFile = async (entry: Dirent) => {
+    if (!entry.isFile()) return;
+    const file = path.join(entry.parentPath, entry.name);
+    const key = path.relative(root, file).split(path.sep).join('/');
+    if (key === kManifestName || key.split('/').some(isJunk)) return;
 
-const manifest = async () => {
+    const cached = textHashes?.get(path.resolve(file));
+    if (cached) {
+      // 文本改写后媒体引用也可能过期，不能只重算哈希就发布。
+      if (cached.version !== (await fileVersion(file)))
+        throw new Error(`媒体扫描后文件发生变化，请重新构建 ${key}`);
+      files[key] = cached.digest;
+      return;
+    }
+    const { digest, size } = await hashFile(file);
+    files[key] = digest;
+    const ref = media?.refs.get(key);
+    if (ref) ref.size = size;
+  };
+
+  // 以清理后的实际目录为准。分批打开文件，避免媒体较多时耗尽文件描述符。
+  const entries = await readdir(root, { recursive: true, withFileTypes: true });
+  const batchSize = 32;
+  for (let i = 0; i < entries.length; i += batchSize) {
+    await Promise.all(entries.slice(i, i + batchSize).map(addFile));
+  }
+  return files;
+}
+
+const manifest = async (ctx: BuildContext) => {
   const root = path.join(process.cwd(), kOutDir);
-  const files = await collect(root);
+  const files = await collectManifestFiles(root, ctx);
   const sorted = Object.fromEntries(
     Object.keys(files)
       .sort()
@@ -96,9 +103,12 @@ const manifest = async () => {
   );
   const count = Object.keys(sorted).length;
   console.log(`✅ ${kOutDir}/${kManifestName}（${count} 个文件）`);
+  return sorted;
 };
 
 export const manifestTask: BuildTask = {
   name: '生成产物 hash 清单（manifest.json）',
-  run: manifest,
+  async run(ctx) {
+    ctx.manifest = await manifest(ctx);
+  },
 };

@@ -1,7 +1,7 @@
 import { Button } from '@/components/Button';
 import { IconGithub } from '@/components/Icon/IconGithub';
 import { IconOpenLink } from '@/components/Icon/IconOpenLink';
-import { BaseImage } from '@/components/Image/BaseImage';
+import { BaseImage } from '@/components/Image';
 import { MDXBody } from '@/components/MDX/MDXBody';
 import { DetailPage } from '@/layouts/DetailPage';
 import { PageFrom } from '@/utils/page/from';
@@ -72,7 +72,15 @@ export async function ProjectLayout({ path, children }) {
   return (
     <DetailPage ctx={ctx}>
       <MDXBody>
-        {project.cover && <BaseImage marginBottom="0" src={project.cover} />}
+        {project.cover && (
+          <BaseImage
+            fetchPriority="high"
+            loading="eager"
+            marginBottom="0"
+            pixelWidth={project.pinned ? 1920 : 1200}
+            src={project.cover}
+          />
+        )}
         <p className={styles.title}>{project.title}</p>
         <p className={styles.date}>
           {project.createAt}｜{category}

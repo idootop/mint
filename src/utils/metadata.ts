@@ -1,4 +1,4 @@
-import { processImage } from './image';
+import { socialImage } from './image';
 
 export const kSiteMetadata = {
   home: 'https://del.wang',
@@ -37,7 +37,7 @@ export async function getOGMetadata(props?: {
       siteName: kSiteMetadata.title,
       title,
       description: description,
-      images: image ? [{ url: (await processImage(image))?.src ?? image }] : [],
+      images: image ? [{ url: await socialImage(image) }] : [],
     },
   };
 

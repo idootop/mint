@@ -1,22 +1,24 @@
 import { Image, type ImageProps } from '@/common/components/Image';
 import { isNotEmpty } from '@/common/utils/is';
-import { resolveAssetURL } from '@/utils/assets';
-import { processImage } from '@/utils/image';
 
-export const BaseImage = async (
-  _props: ImageProps & { size?: number; width?: number; height?: number },
+export const BaseImageView = (
+  props: ImageProps & {
+    size?: number;
+    width?: number;
+    height?: number;
+    pixelWidth?: number;
+  },
 ) => {
-  const imageData = await processImage(_props.src);
-  const props = { ..._props, ...imageData };
   const {
+    pixelWidth: _pixelWidth,
     src,
     alt = '',
     marginBottom = '16px',
     marginTop,
     ...restProps
   } = props;
-  const width = _props.size ?? props.width ?? 0;
-  const height = _props.size ?? props.height ?? 0;
+  const width = props.size ?? props.width ?? 0;
+  const height = props.size ?? props.height ?? 0;
   const aspectRatioStyle =
     height > 0
       ? {
@@ -38,17 +40,12 @@ export const BaseImage = async (
               {...restProps}
               alt={alt}
               height="100%"
-              src={resolveAssetURL(src)}
+              src={src}
               width="100%"
             />
           </span>
         ) : (
-          <Image
-            {...restProps}
-            alt={alt}
-            className="center-box"
-            src={resolveAssetURL(src)}
-          />
+          <Image {...restProps} alt={alt} className="center-box" src={src} />
         )}
         {isNotEmpty(alt) && <span className="center-label">{alt}</span>}
         {marginBottom && (

@@ -48,7 +48,7 @@ import old3 from './images/flutter/3.jpg';
 
 import old4 from './images/flutter/4.jpg';
 
-| <TableImage src={old1.src} /> | <TableImage src={old2.src} /> | <TableImage src={old3.src} /> | <TableImage src={old4.src}/> |
+| <TableImage columns={4} src={old1.src} /> | <TableImage columns={4} src={old2.src} /> | <TableImage columns={4} src={old3.src} /> | <TableImage columns={4} src={old4.src}/> |
 | :---------------------------: | :---------------------------: | :---------------------------: | :--------------------------: |
 
 当时 Flutter 社区并没相对成熟的播放器组件，我在官方 [video_player](https://pub.dev/packages/video_player) 的基础上，封装定制了一套相对完善的视频播放器界面：支持常见的双击暂停/播放，手势调节播放进度/音量/亮度，视频倍速，重力感应横竖屏等。
@@ -61,7 +61,7 @@ import new3 from './images/flutter/7.webp';
 
 import new4 from './images/flutter/8.webp';
 
-| <TableImage src={new1.src} /> | <TableImage src={new2.src} /> | <TableImage src={new3.src} /> | <TableImage src={new4.src}/> |
+| <TableImage columns={4} src={new1.src} /> | <TableImage columns={4} src={new2.src} /> | <TableImage columns={4} src={new3.src} /> | <TableImage columns={4} src={new4.src}/> |
 | :---------------------------: | :---------------------------: | :---------------------------: | :--------------------------: |
 
 后来，新版本又陆续增加了直播，投屏，分享链接，打开网页观看等贴心小功能。
@@ -80,7 +80,7 @@ import video from './images/web/video.webp';
 
 import search from './images/web/search.webp';
 
-| <TableImage src={home.src} alt='首页'/> | <TableImage src={search.src} alt='搜索结果'/> | <TableImage src={video.src} alt='播放页面'/> |
+| <TableImage columns={3} src={home.src} alt='首页'/> | <TableImage columns={3} src={search.src} alt='搜索结果'/> | <TableImage columns={3} src={video.src} alt='播放页面'/> |
 | :-------------------------------------: | :-------------------------------------------: | :------------------------------------------: |
 
 **PC 版**

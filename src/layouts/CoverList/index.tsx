@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { BannerImage } from '@/components/Image/BannerImage';
+import { BannerImage } from '@/components/Image';
 
 import styles from './styles.module.css';
 
@@ -36,8 +36,8 @@ export function CoverList({
           )}
           {cover && (
             <BannerImage
-              fetchPriority={projects && index === 0 ? 'high' : undefined}
-              loading={projects && index === 0 ? 'eager' : 'lazy'}
+              fetchPriority={index === 0 ? 'high' : undefined}
+              loading={index === 0 ? 'eager' : 'lazy'}
               marginBottom="0px"
               src={cover}
             />
