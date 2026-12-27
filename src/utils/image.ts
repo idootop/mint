@@ -44,6 +44,7 @@ interface ImageProps {
   avifSrc?: string;
   width?: number;
   height?: number;
+  intrinsicSize?: { width: number; height: number };
   placeholder?: string;
   blurDataURL?: string;
 }
@@ -51,10 +52,14 @@ interface ImageProps {
 export async function prepareImage({
   src,
   size,
-  pixelWidth: target = bodyImageWidth(size),
+  width: displayWidth,
+  height: displayHeight,
+  pixelWidth,
 }: {
   src: string;
   size?: number;
+  width?: number;
+  height?: number;
   pixelWidth?: number;
 }): Promise<ImageProps> {
   const file = assetURL2LocalPath(src);
@@ -64,6 +69,10 @@ export async function prepareImage({
   const data = await readFile(file);
   const meta = await sharp(data).metadata();
   const { width, height } = meta.autoOrient;
+  // 单独指定高度时也按原比例换算为宽度，窄屏上可随容器等比缩小。
+  const layoutWidth =
+    displayWidth ?? (displayHeight && (displayHeight * width) / height);
+  const target = pixelWidth ?? bodyImageWidth(size ?? layoutWidth);
   const wasCompressed =
     ['jpeg', 'png'].includes(meta.format) && data.length >= 200 * 1024;
   // 旧版大图的横幅已按 1280px 发布，避免新规格把它们重新放大。
@@ -90,8 +99,16 @@ export async function prepareImage({
   return {
     src,
     ...variants,
-    width: Math.round(width * scale),
-    height: Math.round(height * scale),
+    ...(layoutWidth
+      ? {
+          intrinsicSize: { width, height },
+          width: layoutWidth,
+          height: displayWidth ? displayHeight : undefined,
+        }
+      : {
+          width: Math.round(width * scale),
+          height: Math.round(height * scale),
+        }),
     placeholder: 'blur',
     blurDataURL: `data:image/png;base64,${blur.toString('base64')}`,
   };

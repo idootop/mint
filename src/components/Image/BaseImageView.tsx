@@ -7,10 +7,12 @@ export const BaseImageView = (
     width?: number;
     height?: number;
     pixelWidth?: number;
+    intrinsicSize?: { width: number; height: number };
   },
 ) => {
   const {
     pixelWidth: _pixelWidth,
+    intrinsicSize,
     src,
     alt = '',
     marginBottom = '16px',
@@ -20,7 +22,7 @@ export const BaseImageView = (
   const width = props.size ?? props.width ?? 0;
   const height = props.size ?? props.height ?? 0;
   const aspectRatioStyle =
-    height > 0
+    width > 0 && height > 0
       ? {
           ...props.style,
           display: 'block',
@@ -34,7 +36,7 @@ export const BaseImageView = (
     src && (
       <>
         {marginTop && <span style={{ height: marginTop, display: 'block' }} />}
-        {height > 0 ? (
+        {aspectRatioStyle ? (
           <span className="center-box" style={aspectRatioStyle}>
             <Image
               {...restProps}
@@ -45,7 +47,19 @@ export const BaseImageView = (
             />
           </span>
         ) : (
-          <Image {...restProps} alt={alt} className="center-box" src={src} />
+          <Image
+            {...restProps}
+            {...intrinsicSize}
+            alt={alt}
+            className="center-box"
+            src={src}
+            style={{
+              width: props.width ?? 'auto',
+              height: 'auto',
+              maxHeight: props.height,
+              ...props.style,
+            }}
+          />
         )}
         {isNotEmpty(alt) && <span className="center-label">{alt}</span>}
         {marginBottom && (

@@ -13,9 +13,10 @@ import path from 'node:path';
 import { test } from 'node:test';
 import sharp from 'sharp';
 
+import { BaseImageView } from '@/components/Image/BaseImageView';
 import { withMedia } from '@/components/withMedia';
 import { audioScore, prepareAudio } from '@/utils/audio';
-import { bodyImageWidth } from '@/utils/image';
+import { bodyImageWidth, prepareImage } from '@/utils/image';
 import { animationScore, smallestPassing } from '@/utils/image-quality';
 import { mediaCache } from '@/utils/media';
 import { qualityPolicy, shouldAddAvif } from '@/utils/media-policy';
@@ -40,6 +41,27 @@ test('正文和窄容器按显示宽度取样', () => {
   assert.equal(bodyImageWidth('320px'), 960);
   assert.equal(bodyImageWidth('100%'), 1200);
   assert.equal(bodyImageWidth('60%'), 720);
+});
+
+test('单边尺寸保留原图比例，双边尺寸沿用指定宽高', async () => {
+  await mkdir('.next/static', { recursive: true });
+  await using temp = await mkdtempDisposable('.next/static/image-test-');
+  await writeFile(
+    path.join(temp.path, 'sample.svg'),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="540" height="729"/>',
+  );
+  const src = `/_next/static/${path.basename(temp.path)}/sample.svg`;
+  const BaseImage = withMedia(BaseImageView, prepareImage);
+  for (const size of [{ width: 200 }, { height: 270 }]) {
+    const { props } = await BaseImage({ src, ...size });
+    assert.partialDeepStrictEqual(props, {
+      width: 200,
+      height: undefined,
+      intrinsicSize: { width: 540, height: 729 },
+    });
+  }
+  const both = await BaseImage({ src, width: 200, height: 100 });
+  assert.partialDeepStrictEqual(both.props, { width: 200, height: 100 });
 });
 
 test('媒体入口只预处理本地资源，保留原有组件属性与带参数的 URL', async () => {
