@@ -8,5 +8,5 @@ export const metadata = {
   cover: cover.src,
   preview: 'https://ethglobal.com/showcase/opencord-y12yg',
   source: 'https://github.com/opencorddotxyz/opencord-about',
-  pinned: false,
+  pinned: true,
 };
